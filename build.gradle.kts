@@ -3,6 +3,7 @@ version = "0.0.1-SNAPSHOT"
 
 val lombokVersion = "1.18.42"
 val mapstructVersion="1.6.3"
+val postgreDriverVersion = "42.7.3"
 
 plugins {
     java
@@ -36,6 +37,8 @@ dependencies {
     implementation("org.mapstruct:mapstruct:$mapstructVersion")
     implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+
+    runtimeOnly("org.postgresql:postgresql:$postgreDriverVersion")
 
     testCompileOnly("org.projectlombok:lombok:$lombokVersion")
     testAnnotationProcessor("org.projectlombok:lombok:$lombokVersion")

@@ -12,7 +12,7 @@ import java.util.List;
 @Getter
 @Setter
 @NoArgsConstructor
-@Table("exercise_details")
+@Table(name = "exercise_details")
 public class ExerciseDetails extends BaseEntity {
 
     @OneToOne(mappedBy = "details")

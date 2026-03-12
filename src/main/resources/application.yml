@@ -2,3 +2,12 @@ spring:
   application:
     name:
       progressive
+  datasource:
+    url: ${POSTGRES_URL}
+    username: ${POSTGRES_USERNAME}
+    password: ${POSTGRES_PASSWORD}
+    hikari:
+      pool-name: SpringBootJPAHikariCP
+      maximum-pool-size: ${HIBERNATE_CONNECTION_POOL:10}
+  jpa:
+    open-in-view: false
