@@ -10,4 +10,12 @@ spring:
       pool-name: SpringBootJPAHikariCP
       maximum-pool-size: ${HIBERNATE_CONNECTION_POOL:10}
   jpa:
+    hibernate:
+          ddl-auto: validate
     open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    enabled: true
+    driver-class-name: org.postgresql.Driver

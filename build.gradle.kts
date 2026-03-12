@@ -3,14 +3,15 @@ version = "0.0.1-SNAPSHOT"
 
 val lombokVersion = "1.18.42"
 val mapstructVersion="1.6.3"
+val flywayVersion = "12.1.0"
 val postgreDriverVersion = "42.7.3"
+
 
 plugins {
     java
     id("org.springframework.boot") version "4.0.3"
     id("io.spring.dependency-management") version "1.1.7"
 }
-
 
 java {
     toolchain {
@@ -27,7 +28,6 @@ configurations {
 repositories {
     mavenCentral()
 }
-
 dependencies {
     compileOnly("org.projectlombok:lombok:$lombokVersion")
     annotationProcessor("org.projectlombok:lombok:$lombokVersion")
@@ -37,6 +37,8 @@ dependencies {
     implementation("org.mapstruct:mapstruct:$mapstructVersion")
     implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+    implementation("org.springframework.boot:spring-boot-starter-flyway")
+    implementation("org.flywaydb:flyway-database-postgresql:${flywayVersion}")
 
     runtimeOnly("org.postgresql:postgresql:$postgreDriverVersion")
 

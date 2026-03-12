@@ -1,3 +1,13 @@
 POSTGRES_URL: jdbc:postgresql://localhost:5432/progressive
 POSTGRES_USERNAME: postgres
 POSTGRES_PASSWORD: postgres
+
+spring:
+  jpa:
+    show-sql: true
+
+
+#logging:
+#  level:
+#    org.flywaydb: DEBUG
+#    org.springframework.jdbc: DEBUG
