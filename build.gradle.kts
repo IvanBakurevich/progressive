@@ -5,6 +5,7 @@ val lombokVersion = "1.18.42"
 val mapstructVersion="1.6.3"
 val flywayVersion = "12.1.0"
 val postgreDriverVersion = "42.7.3"
+val h2DriverVersion="2.2.224"
 
 
 plugins {
@@ -44,6 +45,10 @@ dependencies {
 
     testCompileOnly("org.projectlombok:lombok:$lombokVersion")
     testAnnotationProcessor("org.projectlombok:lombok:$lombokVersion")
+
+    testImplementation("org.springframework.boot:spring-boot-starter-test")
+
+    testRuntimeOnly("com.h2database:h2:$h2DriverVersion")
 }
 
 tasks.withType<Test> {

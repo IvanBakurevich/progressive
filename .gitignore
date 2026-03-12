@@ -38,3 +38,5 @@ out/
 
 # PostgreSQL data
 .pgdata/
+
+.gitlab-ci-local/
