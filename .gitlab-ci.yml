@@ -11,11 +11,15 @@ cache:
 
 test:
   stage: test
+  tags:
+    - macos
   script:
     - ./gradlew test
 
 build:
   stage: build
+  tags:
+    - macos
   script:
     - ./gradlew build
   artifacts:
@@ -24,6 +28,8 @@ build:
 
 deploy:
   stage: deploy
+  tags:
+    - macos
   script:
     - echo "Deploy emulation..."
   only:
