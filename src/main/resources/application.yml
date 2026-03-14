@@ -19,3 +19,10 @@ spring:
   flyway:
     enabled: true
     driver-class-name: org.postgresql.Driver
+springdoc:
+  use-management-port: false
+  api-docs:
+    path: /api/documentation
+  swagger-ui:
+    path:
+      /api/documentation/index.html
