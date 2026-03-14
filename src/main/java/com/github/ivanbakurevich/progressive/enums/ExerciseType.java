@@ -5,7 +5,7 @@ import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
 @Getter
-public enum ExersiceType {
+public enum ExerciseType {
     WARM_UP("Разминка"),
     MAIN("Основное"),
     ACCESSORY("Вспомогательное"),

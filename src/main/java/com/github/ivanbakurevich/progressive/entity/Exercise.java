@@ -1,7 +1,7 @@
 package com.github.ivanbakurevich.progressive.entity;
 
 import com.github.ivanbakurevich.progressive.enums.DifficultyLevel;
-import com.github.ivanbakurevich.progressive.enums.ExersiceType;
+import com.github.ivanbakurevich.progressive.enums.ExerciseType;
 import com.github.ivanbakurevich.progressive.enums.MuscleGroup;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -23,7 +23,7 @@ public class Exercise extends BaseEntity {
 
     @Column(name = "type")
     @Enumerated(EnumType.STRING)
-    private ExersiceType type;
+    private ExerciseType type;
 
     @ElementCollection(targetClass = MuscleGroup.class)
     @CollectionTable(
