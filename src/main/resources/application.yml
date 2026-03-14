@@ -11,7 +11,7 @@ spring:
       maximum-pool-size: ${HIBERNATE_CONNECTION_POOL:10}
   jpa:
     hibernate:
-          ddl-auto: validate
+      ddl-auto: validate
     open-in-view: false
     properties:
       hibernate:
@@ -19,6 +19,22 @@ spring:
   flyway:
     enabled: true
     driver-class-name: org.postgresql.Driver
+management:
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+  endpoints:
+    enabled-by-default: true
+    web:
+      exposure:
+        include: health, metrics, prometheus, threaddump, heapdump
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+
 springdoc:
   use-management-port: false
   api-docs:
