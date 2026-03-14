@@ -8,7 +8,7 @@ import com.github.ivanbakurevich.progressive.service.EquipmentService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
-import org.springframework.validation.annotation.Validated;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -36,13 +36,13 @@ public class EquipmentControllerImpl implements EquipmentController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Override
-    public EquipmentDto createEquipment(@RequestBody @Validated EquipmentCreateDto equipmentCreateDto) {
+    public EquipmentDto createEquipment(@RequestBody @Valid EquipmentCreateDto equipmentCreateDto) {
         return equipmentService.createEquipment(equipmentCreateDto);
     }
 
     @PatchMapping("/{id}")
     @Override
-    public EquipmentDto updateEquipment(@PathVariable Long id, @RequestBody @Validated EquipmentUpdateDto equipmentUpdateDto) {
+    public EquipmentDto updateEquipment(@PathVariable Long id, @RequestBody @Valid EquipmentUpdateDto equipmentUpdateDto) {
         return equipmentService.updateEquipment(id, equipmentUpdateDto);
     }
 

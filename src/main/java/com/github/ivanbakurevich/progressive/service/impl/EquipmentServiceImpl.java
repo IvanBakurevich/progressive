@@ -62,7 +62,7 @@ public class EquipmentServiceImpl implements EquipmentService {
                 id, equipmentUpdateDto.name(), Objects.nonNull(equipmentUpdateDto.description()));
         Equipment equipment = equipmentRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(String.format("Equipment with id %s not found", id)));
-        //TODO убрать налчек после валидации где имя обязательное
+
         if (equipmentUpdateDto.name() != null && !equipmentUpdateDto.name().equals(equipment.getName())) {
             validateUniqueName(equipmentUpdateDto.name());
         }
