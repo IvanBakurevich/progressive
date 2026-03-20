@@ -5,10 +5,10 @@ import com.github.ivanbakurevich.progressive.dto.EquipmentCreateDto;
 import com.github.ivanbakurevich.progressive.dto.EquipmentDto;
 import com.github.ivanbakurevich.progressive.dto.EquipmentUpdateDto;
 import com.github.ivanbakurevich.progressive.service.EquipmentService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
-import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,36 +21,33 @@ public class EquipmentControllerImpl implements EquipmentController {
 
     private final EquipmentService equipmentService;
 
-    @GetMapping
     @Override
     public List<EquipmentDto> getAllEquipments() {
         return equipmentService.getAllEquipments();
     }
 
-    @GetMapping("/{id}")
     @Override
-    public EquipmentDto getEquipmentById(@PathVariable Long id) {
+    public EquipmentDto getEquipmentById(Long id) {
         return equipmentService.getEquipmentById(id);
     }
 
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
     @Override
-    public EquipmentDto createEquipment(@RequestBody @Valid EquipmentCreateDto equipmentCreateDto) {
+    @ResponseStatus(HttpStatus.CREATED)
+    public EquipmentDto createEquipment(@Valid EquipmentCreateDto equipmentCreateDto) {
+        log.info("REST request to create Equipment: {}", equipmentCreateDto.name());
         return equipmentService.createEquipment(equipmentCreateDto);
     }
 
-    @PatchMapping("/{id}")
     @Override
-    public EquipmentDto updateEquipment(@PathVariable Long id, @RequestBody @Valid EquipmentUpdateDto equipmentUpdateDto) {
+    public EquipmentDto updateEquipment(Long id, @Valid EquipmentUpdateDto equipmentUpdateDto) {
+        log.info("REST request to update Equipment ID: {}", id);
         return equipmentService.updateEquipment(id, equipmentUpdateDto);
     }
 
-    @DeleteMapping("/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
     @Override
-    public void deleteEquipmentById(@PathVariable Long id) {
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteEquipmentById(Long id) {
+        log.info("REST request to delete Equipment ID: {}", id);
         equipmentService.deleteEquipmentById(id);
-
     }
 }
