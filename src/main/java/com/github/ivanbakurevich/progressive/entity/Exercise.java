@@ -8,6 +8,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.BatchSize;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -26,6 +27,7 @@ public class Exercise extends BaseEntity {
     @Enumerated(EnumType.STRING)
     private ExerciseType type;
 
+    @BatchSize(size = 30)
     @ElementCollection(targetClass = MuscleGroup.class)
     @CollectionTable(
             name = "exercise_muscle_groups",

@@ -6,7 +6,9 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Entity
 @Getter
@@ -22,10 +24,10 @@ public class ExerciseDetails extends BaseEntity {
     private String description;
 
     @OneToMany(mappedBy = "exerciseDetails", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Instruction> instructions = new ArrayList<>();
+    private Set<Instruction> instructions = new HashSet<>();
 
     @OneToMany(mappedBy = "exerciseDetails", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Tip> tips = new ArrayList<>();
+    private Set<Tip> tips = new HashSet<>();
 
     @Column(name = "image_url", length = 500)
     private String imageUrl;

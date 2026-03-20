@@ -4,6 +4,7 @@ import com.github.ivanbakurevich.progressive.dto.ExerciseFilter;
 import com.github.ivanbakurevich.progressive.dto.ExerciseFullDto;
 import com.github.ivanbakurevich.progressive.dto.ExerciseShortDto;
 import com.github.ivanbakurevich.progressive.entity.Exercise;
+import com.github.ivanbakurevich.progressive.exception.EntityNotFoundException;
 import com.github.ivanbakurevich.progressive.mapper.ExerciseMapper;
 import com.github.ivanbakurevich.progressive.repository.ExerciseRepository;
 import com.github.ivanbakurevich.progressive.repository.specification.ExerciseSpecifications;
@@ -40,8 +41,12 @@ public class ExerciseServiceImpl implements ExerciseService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public ExerciseFullDto getExerciseWithDetailsById(Long id) {
-        return null;
+        log.info("Fetching full exercise details for id: {}", id);
+        return exerciseRepository.findWithFullDetailsById(id)
+                .map(exerciseMapper::toFullDto)
+                .orElseThrow(() -> new EntityNotFoundException(String.format("Exercise with id %s not found", id)));
     }
 
     private Specification<Exercise> buildSpecification(ExerciseFilter filter) {

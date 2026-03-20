@@ -6,6 +6,9 @@ spring:
   jpa:
     show-sql: true
 
+logging:
+  level:
+    com.github.ivanbakurevich.progressive: DEBUG
 
 #logging:
 #  level:
