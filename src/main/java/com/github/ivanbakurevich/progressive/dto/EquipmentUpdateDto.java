@@ -8,7 +8,7 @@ public record EquipmentUpdateDto(
         @Size(max = 255)
         String name,
 
-        @Size(max = 4096)
+        @Size(max = 255)
         String description
 ) {
     @JsonIgnore
