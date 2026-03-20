@@ -6,7 +6,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @Getter
 public enum DifficultyLevel {
-    BASIC("Базовый"),
+    BEGINNER("Базовый"),
     INTERMEDIATE("Средний"),
     ADVANCED("Продвинутый");
 

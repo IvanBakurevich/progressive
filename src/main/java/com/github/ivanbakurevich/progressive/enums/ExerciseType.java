@@ -6,10 +6,11 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @Getter
 public enum ExerciseType {
-    WARM_UP("Разминка"),
-    MAIN("Основное"),
-    ACCESSORY("Вспомогательное"),
-    COOLDOWN("Заминка");
+    STRENGTH("Силовое"),
+    CARDIO("Кардио"),
+    STRETCHING("Растяжка"),
+    BODYWEIGHT("Собственный вес"),
+    STATIC("Статическое");
 
     private final String name;
 }

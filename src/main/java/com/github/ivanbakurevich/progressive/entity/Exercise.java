@@ -3,6 +3,7 @@ package com.github.ivanbakurevich.progressive.entity;
 import com.github.ivanbakurevich.progressive.enums.DifficultyLevel;
 import com.github.ivanbakurevich.progressive.enums.ExerciseType;
 import com.github.ivanbakurevich.progressive.enums.MuscleGroup;
+import com.github.ivanbakurevich.progressive.enums.TrainingPhase;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -30,10 +31,18 @@ public class Exercise extends BaseEntity {
             name = "exercise_muscle_groups",
             joinColumns = @JoinColumn(name = "exercise_id")
     )
-    @Column(name = "muscle_group")
+    @Column(name = "muscle_group", nullable = false)
     @Enumerated(EnumType.STRING)
     private Set<MuscleGroup> muscleGroups = new HashSet<>();
 
+    @ElementCollection(targetClass = TrainingPhase.class)
+    @CollectionTable(
+            name = "exercise_allowed_phases",
+            joinColumns = @JoinColumn(name = "exercise_id")
+    )
+    @Column(name = "training_phase", nullable = false)
+    @Enumerated(EnumType.STRING)
+    private Set<TrainingPhase> allowedPhases = new HashSet<>();
 
     @ManyToMany
     @JoinTable(
@@ -43,7 +52,7 @@ public class Exercise extends BaseEntity {
     )
     private Set<Equipment> equipment = new HashSet<>();
 
-    @Column(name = "difficulty")
+    @Column(name = "difficulty", nullable = false)
     @Enumerated(EnumType.STRING)
     private DifficultyLevel difficulty;
 

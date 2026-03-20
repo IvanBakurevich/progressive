@@ -1,6 +1,5 @@
 package com.github.ivanbakurevich.progressive.enums;
 
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
@@ -16,6 +15,7 @@ public enum MuscleGroup {
     TRAPS("Трапеции"),
 
     // Ноги
+    LEGS("Ноги"),
     QUADRICEPS("Квадрицепсы"),
     HAMSTRINGS("Бицепс бедра"),
     GLUTES("Ягодицы"),
@@ -32,6 +32,9 @@ public enum MuscleGroup {
     // Кор
     ABS("Пресс"),
     LOWER_BACK("Поясница"),
+    CORE("Кор (мышцы центра)"),
+
+    FULL_BODY("Все тело"),
 
     // Кардио
     CARDIO("Кардио");
