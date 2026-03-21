@@ -32,4 +32,9 @@ public interface ExerciseController {
     @Operation(summary = "Создать новое упражнение")
     @PostMapping
     ExerciseFullDto createExerciseWithDetails(@RequestBody ExerciseCreateDto createDto);
+
+    @Operation(summary = "Удалить упражнение",
+            description = "Удаляет упражнение со связанными с ним сущностями: детали, инструкции, советы")
+    @DeleteMapping("/{id}")
+    void deleteExerciseById(@Parameter(description = "ID упражнения") @PathVariable Long id);
 }

@@ -80,6 +80,19 @@ public class ExerciseServiceImpl implements ExerciseService {
         return exerciseMapper.toFullDto(saved);
     }
 
+    @Override
+    @Transactional
+    public void deleteExerciseById(Long id) {
+        log.info("Deleting exercise with id: {}", id);
+        if (!exerciseRepository.existsById(id)) {
+            String message = String.format("Exercise with id %s not found", id);
+            log.warn("Deletion failed: {}", message);
+            throw new EntityNotFoundException(message);
+        }
+        exerciseRepository.deleteById(id);
+        log.info("Successfully deleted exercise with id: {}", id);
+    }
+
     private Specification<Exercise> buildSpecification(ExerciseFilter filter) {
         log.debug("Building dynamic specification for filter: {}", filter);
         return Stream.of(

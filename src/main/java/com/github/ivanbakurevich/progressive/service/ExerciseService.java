@@ -13,4 +13,6 @@ public interface ExerciseService {
     ExerciseFullDto getExerciseWithDetailsById(Long id);
 
     ExerciseFullDto createExercise(ExerciseCreateDto exerciseCreateDto);
+
+    void deleteExerciseById(Long id);
 }

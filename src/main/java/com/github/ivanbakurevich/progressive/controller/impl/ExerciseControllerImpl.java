@@ -40,4 +40,12 @@ public class ExerciseControllerImpl implements ExerciseController {
         log.info("REST request to create Exercise: {}", createDto.name());
         return exerciseService.createExercise(createDto);
     }
+
+    @Override
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteExerciseById(Long id) {
+        log.info("REST request to delete exercise with ID: {}", id);
+        exerciseService.deleteExerciseById(id);
+
+    }
 }
