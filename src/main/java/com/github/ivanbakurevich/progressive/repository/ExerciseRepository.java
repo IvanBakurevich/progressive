@@ -18,4 +18,5 @@ public interface ExerciseRepository extends JpaRepository<Exercise, Long>, JpaSp
     })
     Optional<Exercise> findWithFullDetailsById(Long id);
 
+    boolean existsByName(String name);
 }

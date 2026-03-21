@@ -5,9 +5,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 @Entity
@@ -34,4 +32,18 @@ public class ExerciseDetails extends BaseEntity {
 
     @Column(name = "video_url", length = 500)
     private String videoUrl;
+
+    public void setInstructions(Set<Instruction> instructions) {
+        this.instructions = instructions;
+        if (instructions != null) {
+            instructions.forEach(instruction -> instruction.setExerciseDetails(this));
+        }
+    }
+
+    public void setTips(Set<Tip> tips) {
+        this.tips = tips;
+        if (tips != null) {
+            tips.forEach(tip -> tip.setExerciseDetails(this));
+        }
+    }
 }

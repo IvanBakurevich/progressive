@@ -1,14 +1,18 @@
 package com.github.ivanbakurevich.progressive.controller.impl;
 
 import com.github.ivanbakurevich.progressive.controller.ExerciseController;
+import com.github.ivanbakurevich.progressive.dto.ExerciseCreateDto;
 import com.github.ivanbakurevich.progressive.dto.ExerciseFilter;
 import com.github.ivanbakurevich.progressive.dto.ExerciseFullDto;
 import com.github.ivanbakurevich.progressive.dto.ExerciseShortDto;
 import com.github.ivanbakurevich.progressive.service.ExerciseService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -28,5 +32,12 @@ public class ExerciseControllerImpl implements ExerciseController {
     public ExerciseFullDto getExerciseWithDetailsById(Long id) {
         log.info("REST request to get full Exercise details for ID: {}", id);
         return exerciseService.getExerciseWithDetailsById(id);
+    }
+
+    @Override
+    @ResponseStatus(HttpStatus.CREATED)
+    public ExerciseFullDto createExerciseWithDetails(@Valid ExerciseCreateDto createDto) {
+        log.info("REST request to create Exercise: {}", createDto.name());
+        return exerciseService.createExercise(createDto);
     }
 }

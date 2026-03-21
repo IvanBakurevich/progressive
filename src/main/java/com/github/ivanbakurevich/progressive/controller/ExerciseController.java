@@ -1,5 +1,6 @@
 package com.github.ivanbakurevich.progressive.controller;
 
+import com.github.ivanbakurevich.progressive.dto.ExerciseCreateDto;
 import com.github.ivanbakurevich.progressive.dto.ExerciseFilter;
 import com.github.ivanbakurevich.progressive.dto.ExerciseFullDto;
 import com.github.ivanbakurevich.progressive.dto.ExerciseShortDto;
@@ -9,9 +10,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.*;
 
 @Tag(name = "Exercises", description = "Управление упражнениями и их деталями")
 @RequestMapping("/api/v1/exercises")
@@ -29,4 +28,8 @@ public interface ExerciseController {
     ExerciseFullDto getExerciseWithDetailsById(
             @Parameter(description = "ID упражнения") @PathVariable Long id
     );
+
+    @Operation(summary = "Создать новое упражнение")
+    @PostMapping
+    ExerciseFullDto createExerciseWithDetails(@RequestBody ExerciseCreateDto createDto);
 }
