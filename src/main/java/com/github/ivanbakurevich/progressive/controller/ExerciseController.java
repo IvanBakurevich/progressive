@@ -1,15 +1,14 @@
 package com.github.ivanbakurevich.progressive.controller;
 
-import com.github.ivanbakurevich.progressive.dto.ExerciseCreateDto;
-import com.github.ivanbakurevich.progressive.dto.ExerciseFilter;
-import com.github.ivanbakurevich.progressive.dto.ExerciseFullDto;
-import com.github.ivanbakurevich.progressive.dto.ExerciseShortDto;
+import com.github.ivanbakurevich.progressive.dto.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 @Tag(name = "Exercises", description = "Управление упражнениями и их деталями")
@@ -29,12 +28,21 @@ public interface ExerciseController {
             @Parameter(description = "ID упражнения") @PathVariable Long id
     );
 
-    @Operation(summary = "Создать новое упражнение")
+    @Operation(summary = "Создать новое упражнение со всеми деталями")
+    @ApiResponse(responseCode = "201", description = "Упражнение успешно создано")
+    @ResponseStatus(HttpStatus.CREATED)
     @PostMapping
-    ExerciseFullDto createExerciseWithDetails(@RequestBody ExerciseCreateDto createDto);
+    ExerciseFullDto createExercise(@RequestBody ExerciseCreateDto createDto);
 
-    @Operation(summary = "Удалить упражнение",
-            description = "Удаляет упражнение со связанными с ним сущностями: детали, инструкции, советы")
+    @Operation(summary = "Частично обновить упражнение или его детали")
+    @PatchMapping("/{id}")
+    ExerciseFullDto updateExercise(
+            @PathVariable Long id,
+            @RequestBody ExerciseUpdateDto dto
+    );
+
+    @Operation(summary = "Удалить упражнение и все связанные с ним детали")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     @DeleteMapping("/{id}")
     void deleteExerciseById(@Parameter(description = "ID упражнения") @PathVariable Long id);
 }

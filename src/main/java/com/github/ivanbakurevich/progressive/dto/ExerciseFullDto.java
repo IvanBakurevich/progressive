@@ -18,4 +18,12 @@ public record ExerciseFullDto(
         List<EquipmentDto> equipment,
         ExerciseDetailsDto details
 ) {
+    public record ExerciseDetailsDto(
+            String description,
+            String imageUrl,
+            String videoUrl,
+            List<String> instructions,
+            List<String> tips
+    ) {
+    }
 }

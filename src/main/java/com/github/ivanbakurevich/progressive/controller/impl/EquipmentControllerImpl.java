@@ -8,8 +8,8 @@ import com.github.ivanbakurevich.progressive.service.EquipmentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
@@ -34,7 +34,6 @@ public class EquipmentControllerImpl implements EquipmentController {
     }
 
     @Override
-    @ResponseStatus(HttpStatus.CREATED)
     public EquipmentDto createEquipment(@Valid EquipmentCreateDto equipmentCreateDto) {
         log.info("REST request to create Equipment: {}", equipmentCreateDto.name());
         return equipmentService.createEquipment(equipmentCreateDto);
@@ -47,7 +46,6 @@ public class EquipmentControllerImpl implements EquipmentController {
     }
 
     @Override
-    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteEquipmentById(Long id) {
         log.info("REST request to delete Equipment ID: {}", id);
         equipmentService.deleteEquipmentById(id);

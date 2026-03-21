@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -26,6 +27,7 @@ public interface EquipmentController {
     EquipmentDto getEquipmentById(@Parameter(description = "ID оборудования") @PathVariable Long id);
 
     @Operation(summary = "Создать новое оборудование")
+    @ResponseStatus(HttpStatus.CREATED)
     @PostMapping
     EquipmentDto createEquipment(@RequestBody EquipmentCreateDto equipmentCreateDto);
 
@@ -37,6 +39,7 @@ public interface EquipmentController {
     );
 
     @Operation(summary = "Удалить оборудование")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     @DeleteMapping("/{id}")
     void deleteEquipmentById(@Parameter(description = "ID оборудования") @PathVariable Long id);
 }

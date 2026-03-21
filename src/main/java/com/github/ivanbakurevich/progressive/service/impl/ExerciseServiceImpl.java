@@ -1,9 +1,6 @@
 package com.github.ivanbakurevich.progressive.service.impl;
 
-import com.github.ivanbakurevich.progressive.dto.ExerciseCreateDto;
-import com.github.ivanbakurevich.progressive.dto.ExerciseFilter;
-import com.github.ivanbakurevich.progressive.dto.ExerciseFullDto;
-import com.github.ivanbakurevich.progressive.dto.ExerciseShortDto;
+import com.github.ivanbakurevich.progressive.dto.*;
 import com.github.ivanbakurevich.progressive.entity.Equipment;
 import com.github.ivanbakurevich.progressive.entity.Exercise;
 import com.github.ivanbakurevich.progressive.entity.ExerciseDetails;
@@ -14,6 +11,7 @@ import com.github.ivanbakurevich.progressive.repository.EquipmentRepository;
 import com.github.ivanbakurevich.progressive.repository.ExerciseRepository;
 import com.github.ivanbakurevich.progressive.repository.specification.ExerciseSpecifications;
 import com.github.ivanbakurevich.progressive.service.ExerciseService;
+import com.github.ivanbakurevich.progressive.util.ValidationUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -25,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Stream;
 
 @Service
@@ -63,18 +62,7 @@ public class ExerciseServiceImpl implements ExerciseService {
         log.info("Creating exercise  with name: {}", dto.name());
         validateUniqueName(dto.name());
         Exercise exercise = exerciseMapper.toEntity(dto);
-
-        if (exercise.getDetails() == null) {
-            log.debug("No details provided, creating empty ExerciseDetails");
-            ExerciseDetails emptyDetails = new ExerciseDetails();
-            emptyDetails.setExercise(exercise);
-            exercise.setDetails(emptyDetails);
-        }
-
-        if (dto.equipmentIds() != null && !dto.equipmentIds().isEmpty()) {
-            List<Equipment> equipments = equipmentRepository.findAllById(dto.equipmentIds());
-            exercise.setEquipment(new HashSet<>(equipments));
-        }
+        updateEquipmentLinks(exercise, dto.equipmentIds());
 
         Exercise saved = exerciseRepository.save(exercise);
         return exerciseMapper.toFullDto(saved);
@@ -93,6 +81,24 @@ public class ExerciseServiceImpl implements ExerciseService {
         log.info("Successfully deleted exercise with id: {}", id);
     }
 
+    @Override
+    @Transactional
+    public ExerciseFullDto updateExercise(Long id, ExerciseUpdateDto dto) {
+        log.info("Updating exercise with id: {}", id);
+        Exercise exercise = exerciseRepository.findWithFullDetailsById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Exercise not found with id: " + id));
+
+        if (dto.name() != null && !dto.name().equals(exercise.getName())) {
+            validateUniqueName(dto.name());
+        }
+        exerciseMapper.partialUpdate(dto, exercise);
+        updateEquipmentLinks(exercise, dto.equipmentIds());
+
+        Exercise saved = exerciseRepository.save(exercise);
+        log.info("Successfully updated exercise with id: {}", id);
+        return exerciseMapper.toFullDto(saved);
+    }
+
     private Specification<Exercise> buildSpecification(ExerciseFilter filter) {
         log.debug("Building dynamic specification for filter: {}", filter);
         return Stream.of(
@@ -103,6 +109,19 @@ public class ExerciseServiceImpl implements ExerciseService {
                 )
                 .filter(Objects::nonNull)
                 .reduce(Specification.unrestricted(), Specification::and);
+    }
+
+    private void updateEquipmentLinks(Exercise exercise, Set<Long> equipmentIds) {
+        if (equipmentIds != null) {
+            if (equipmentIds.isEmpty()){
+                exercise.getEquipment().clear();
+                return;
+            }
+            log.debug("Linking equipment IDs {} to exercise", equipmentIds);
+            List<Equipment> equipments = equipmentRepository.findAllById(equipmentIds);
+            ValidationUtils.verifyAllIdsFound(equipments, equipmentIds, "equipment");
+            exercise.setEquipment(new HashSet<>(equipments));
+        }
     }
 
     private void validateUniqueName(String name) {

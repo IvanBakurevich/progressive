@@ -18,7 +18,7 @@ public class ExerciseDetails extends BaseEntity {
     @OneToOne(mappedBy = "details")
     private Exercise exercise;
 
-    @Column(name = "description")
+    @Column(name = "description", length = 2048)
     private String description;
 
     @OneToMany(mappedBy = "exerciseDetails", cascade = CascadeType.ALL, orphanRemoval = true)
