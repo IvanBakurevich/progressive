@@ -6,6 +6,7 @@ import com.github.ivanbakurevich.progressive.entity.ExerciseDetails;
 import com.github.ivanbakurevich.progressive.entity.Instruction;
 import com.github.ivanbakurevich.progressive.entity.Tip;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.MappingConstants;
 
 import java.util.LinkedHashSet;
@@ -16,6 +17,7 @@ import java.util.stream.Collectors;
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
 public interface ExerciseMapper extends BaseMapper<Exercise, ExerciseShortDto> {
 
+    @Mapping(target = "trainingPhases", source = "allowedPhases")
     ExerciseFullDto toFullDto(Exercise entity);
 
     ExerciseDetailsDto toDetailsDto(ExerciseDetails entity);

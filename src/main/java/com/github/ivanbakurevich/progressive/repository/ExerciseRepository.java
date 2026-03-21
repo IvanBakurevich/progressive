@@ -11,6 +11,7 @@ public interface ExerciseRepository extends JpaRepository<Exercise, Long>, JpaSp
 
     @EntityGraph(attributePaths = {
             "muscleGroups",
+            "allowedPhases",
             "equipment",
             "details",
             "details.instructions",
