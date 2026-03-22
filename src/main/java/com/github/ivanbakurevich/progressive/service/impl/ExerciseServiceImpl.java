@@ -4,6 +4,7 @@ import com.github.ivanbakurevich.progressive.dto.*;
 import com.github.ivanbakurevich.progressive.entity.Equipment;
 import com.github.ivanbakurevich.progressive.entity.Exercise;
 import com.github.ivanbakurevich.progressive.entity.ExerciseDetails;
+import com.github.ivanbakurevich.progressive.enums.MeasurementType;
 import com.github.ivanbakurevich.progressive.exception.AlreadyExistsException;
 import com.github.ivanbakurevich.progressive.exception.EntityNotFoundException;
 import com.github.ivanbakurevich.progressive.mapper.ExerciseMapper;
@@ -20,10 +21,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Stream;
 
 @Service
@@ -64,6 +62,8 @@ public class ExerciseServiceImpl implements ExerciseService {
         Exercise exercise = exerciseMapper.toEntity(dto);
         updateEquipmentLinks(exercise, dto.equipmentIds());
 
+        checkDefaultParametersConsistency(exercise);
+
         Exercise saved = exerciseRepository.save(exercise);
         return exerciseMapper.toFullDto(saved);
     }
@@ -73,9 +73,7 @@ public class ExerciseServiceImpl implements ExerciseService {
     public void deleteExerciseById(Long id) {
         log.info("Deleting exercise with id: {}", id);
         if (!exerciseRepository.existsById(id)) {
-            String message = String.format("Exercise with id %s not found", id);
-            log.warn("Deletion failed: {}", message);
-            throw new EntityNotFoundException(message);
+            throw new EntityNotFoundException(String.format("Exercise with id %s not found", id));
         }
         exerciseRepository.deleteById(id);
         log.info("Successfully deleted exercise with id: {}", id);
@@ -93,6 +91,8 @@ public class ExerciseServiceImpl implements ExerciseService {
         }
         exerciseMapper.partialUpdate(dto, exercise);
         updateEquipmentLinks(exercise, dto.equipmentIds());
+
+        checkDefaultParametersConsistency(exercise);
 
         Exercise saved = exerciseRepository.save(exercise);
         log.info("Successfully updated exercise with id: {}", id);
@@ -113,7 +113,7 @@ public class ExerciseServiceImpl implements ExerciseService {
 
     private void updateEquipmentLinks(Exercise exercise, Set<Long> equipmentIds) {
         if (equipmentIds != null) {
-            if (equipmentIds.isEmpty()){
+            if (equipmentIds.isEmpty()) {
                 exercise.getEquipment().clear();
                 return;
             }
@@ -126,10 +126,12 @@ public class ExerciseServiceImpl implements ExerciseService {
 
     private void validateUniqueName(String name) {
         if (exerciseRepository.existsByName(name)) {
-            String message = String.format("Exercise with name %s already exists", name);
-            log.warn("Validation failed: {}", message);
-            throw new AlreadyExistsException(message);
+            throw new AlreadyExistsException(String.format("Exercise with name %s already exists", name));
         }
+    }
+
+    private void checkDefaultParametersConsistency(Exercise exercise) {
+        exercise.getMeasurementType().validateKeysAndValues(exercise.getDetails().getDefaultParameters());
     }
 
 

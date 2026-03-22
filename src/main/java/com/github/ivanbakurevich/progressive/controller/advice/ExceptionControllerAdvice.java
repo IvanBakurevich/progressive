@@ -4,6 +4,7 @@ import com.github.ivanbakurevich.progressive.dto.ApiError;
 import com.github.ivanbakurevich.progressive.exception.AlreadyExistsException;
 import com.github.ivanbakurevich.progressive.exception.BusinessException;
 import com.github.ivanbakurevich.progressive.exception.EntityNotFoundException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -19,6 +20,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 @RestControllerAdvice
+@Slf4j
 public class ExceptionControllerAdvice extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(value = {Exception.class})
@@ -66,6 +68,15 @@ public class ExceptionControllerAdvice extends ResponseEntityExceptionHandler {
                                                   HttpStatus httpStatus,
                                                   String errorMessage,
                                                   Map<String, String> errors) {
+        if (httpStatus.is5xxServerError()) {
+            log.error("Server Error at {}: ", request.getDescription(false), ex);
+        } else {
+            log.warn("Client Error at {}: {}", request.getDescription(false), ex.getMessage());
+
+            if (log.isDebugEnabled()) {
+                log.debug("Stacktrace for client error: ", ex);
+            }
+        }
         ApiError apiError = ApiError.builder()
                 .status(httpStatus.value())
                 .message(errorMessage != null ? errorMessage : ex.getLocalizedMessage())

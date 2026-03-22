@@ -1,11 +1,9 @@
 package com.github.ivanbakurevich.progressive.dto;
 
-import com.github.ivanbakurevich.progressive.enums.DifficultyLevel;
-import com.github.ivanbakurevich.progressive.enums.ExerciseType;
-import com.github.ivanbakurevich.progressive.enums.MuscleGroup;
-import com.github.ivanbakurevich.progressive.enums.TrainingPhase;
+import com.github.ivanbakurevich.progressive.enums.*;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 public record ExerciseFullDto(
@@ -14,6 +12,7 @@ public record ExerciseFullDto(
         ExerciseType type,
         DifficultyLevel difficulty,
         Set<MuscleGroup> muscleGroups,
+        MeasurementType measurementType,
         Set<TrainingPhase> trainingPhases,
         List<EquipmentDto> equipment,
         ExerciseDetailsDto details
@@ -23,7 +22,8 @@ public record ExerciseFullDto(
             String imageUrl,
             String videoUrl,
             List<String> instructions,
-            List<String> tips
+            List<String> tips,
+            Map<ParameterKey, Object> defaultParameters
     ) {
     }
 }

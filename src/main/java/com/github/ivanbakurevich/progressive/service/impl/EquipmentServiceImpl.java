@@ -77,9 +77,7 @@ public class EquipmentServiceImpl implements EquipmentService {
     public void deleteEquipmentById(Long id) {
         log.info("Deleting equipment with id: {}", id);
         if (!equipmentRepository.existsById(id)) {
-            String message = String.format("Equipment with id %s not found", id);
-            log.warn("Deletion failed: {}", message);
-            throw new EntityNotFoundException(message);
+            throw new EntityNotFoundException(String.format("Equipment with id %s not found", id));
         }
         equipmentRepository.deleteById(id);
         log.info("Successfully deleted equipment with id: {}", id);
@@ -87,9 +85,7 @@ public class EquipmentServiceImpl implements EquipmentService {
 
     private void validateUniqueName(String name) {
         if (equipmentRepository.existsByName(name)) {
-            String message = String.format("Equipment with name %s already exists", name);
-            log.warn("Validation failed: {}", message);
-            throw new AlreadyExistsException(message);
+            throw new AlreadyExistsException(String.format("Equipment with name %s already exists", name));
         }
     }
 }

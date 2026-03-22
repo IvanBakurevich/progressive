@@ -1,11 +1,16 @@
 package com.github.ivanbakurevich.progressive.entity;
 
+import com.github.ivanbakurevich.progressive.enums.ParameterKey;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 
 @Entity
@@ -33,17 +38,7 @@ public class ExerciseDetails extends BaseEntity {
     @Column(name = "video_url", length = 500)
     private String videoUrl;
 
-    public void setInstructions(Set<Instruction> instructions) {
-        this.instructions = instructions;
-        if (instructions != null) {
-            instructions.forEach(instruction -> instruction.setExerciseDetails(this));
-        }
-    }
-
-    public void setTips(Set<Tip> tips) {
-        this.tips = tips;
-        if (tips != null) {
-            tips.forEach(tip -> tip.setExerciseDetails(this));
-        }
-    }
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "default_parameters", columnDefinition = "jsonb")
+    private Map<ParameterKey, Object> defaultParameters = new HashMap<>();
 }

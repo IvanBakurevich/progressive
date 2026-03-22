@@ -58,6 +58,16 @@ public interface ExerciseMapper extends BaseMapper<Exercise, ExerciseShortDto> {
         }
     }
 
+    @AfterMapping
+    default void linkInstructionsAndTips(@MappingTarget ExerciseDetails entity) {
+        if (entity.getInstructions() != null) {
+            entity.getInstructions().forEach(i -> i.setExerciseDetails(entity));
+        }
+        if (entity.getTips() != null) {
+            entity.getTips().forEach(t -> t.setExerciseDetails(entity));
+        }
+    }
+
 
     @Nullable
     default Set<Instruction> mapInstructions(List<String> strings) {

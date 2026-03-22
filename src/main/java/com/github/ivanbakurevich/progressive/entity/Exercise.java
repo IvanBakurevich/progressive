@@ -1,10 +1,8 @@
 package com.github.ivanbakurevich.progressive.entity;
 
-import com.github.ivanbakurevich.progressive.enums.DifficultyLevel;
-import com.github.ivanbakurevich.progressive.enums.ExerciseType;
-import com.github.ivanbakurevich.progressive.enums.MuscleGroup;
-import com.github.ivanbakurevich.progressive.enums.TrainingPhase;
+import com.github.ivanbakurevich.progressive.enums.*;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.AssertTrue;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -26,6 +24,10 @@ public class Exercise extends BaseEntity {
     @Column(name = "type")
     @Enumerated(EnumType.STRING)
     private ExerciseType type;
+
+    @Column(name = "measurement_type", nullable = false)
+    @Enumerated(EnumType.STRING)
+    private MeasurementType measurementType;
 
     @BatchSize(size = 30)
     @ElementCollection(targetClass = MuscleGroup.class)

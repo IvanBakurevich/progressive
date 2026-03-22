@@ -9,11 +9,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-@Table(name = "instructions", uniqueConstraints = {
-        @UniqueConstraint(name = "uc_instructions_exercise_details_step", columnNames = {
-                "exercise_details_id", "step_number"
-        })
-})
+@Table(name = "instructions")
 public class Instruction extends BaseEntity {
 
     @ManyToOne
