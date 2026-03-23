@@ -40,12 +40,14 @@ public class WorkoutDifficultyProperties {
 
     @PostConstruct
     public void logConfig() {
-        log.info("Workout Difficulty Configuration loaded: weights[BEG: {}, INT: {}, ADV: {}], thresholds[INT: {}, ADV: {}]",
+        log.info("Workout Difficulty Configuration loaded: weights[BEGINNER: {}, INTERMEDIATE: {}, ADVANCED: {}], " +
+                        "thresholds[INTERMEDIATE: {}, ADVANCED: {}]",
                 beginnerWeight, intermediateWeight, advancedWeight,
                 intermediateThreshold, advancedThreshold);
     }
 
-    @AssertTrue(message = "Difficulty weights and thresholds must follow the order: beginner <= intermediate_threshold <= intermediate <= advanced_threshold <= advanced")
+    @AssertTrue(message = "Difficulty weights and thresholds must follow the order: " +
+            "beginner <= intermediate_threshold <= intermediate <= advanced_threshold <= advanced")
     public boolean isValidChain() {
         return beginnerWeight <= intermediateThreshold
                 && intermediateThreshold <= intermediateWeight

@@ -47,7 +47,7 @@ app:
   workout:
     difficulty:
       beginner-weight: ${DIFFICULTY_BEGINNER_WEIGHT:}
-      intermediate-threshold: ${DIFFICULTY_INTERMEDIATE_THRESHOLD:}
       intermediate-weight: ${DIFFICULTY_INTERMEDIATE_WEIGHT:}
-      advanced-threshold: ${DIFFICULTY_ADVANCED_THRESHOLD:}
       advanced-weight: ${DIFFICULTY_ADVANCED_WEIGHT:}
+      intermediate-threshold: ${DIFFICULTY_INTERMEDIATE_THRESHOLD:}
+      advanced-threshold: ${DIFFICULTY_ADVANCED_THRESHOLD:}

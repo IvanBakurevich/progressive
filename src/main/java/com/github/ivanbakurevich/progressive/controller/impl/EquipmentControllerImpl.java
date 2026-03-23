@@ -23,7 +23,7 @@ public class EquipmentControllerImpl implements EquipmentController {
 
     @Override
     public List<EquipmentDto> getAllEquipments() {
-        log.info("REST request to get all Equipments"); // Короткая фиксация факта
+        log.info("REST request to get all Equipments");
         return equipmentService.getAllEquipments();
     }
 
