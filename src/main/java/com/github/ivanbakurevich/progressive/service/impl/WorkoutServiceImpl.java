@@ -45,7 +45,10 @@ public class WorkoutServiceImpl implements WorkoutService {
     @Override
     @Transactional(readOnly = true)
     public WorkoutFullDto getWorkoutById(Long id) {
-        return null;
+        log.info("Fetching full workout details for id: {}", id);
+        return workoutRepository.findWithFullDetailsById(id)
+                .map(workoutMapper::toFullDto)
+                .orElseThrow(() -> new EntityNotFoundException(String.format("Workout with id %s not found", id)));
     }
 
     @Override

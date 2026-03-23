@@ -57,7 +57,7 @@ public class ExerciseServiceImpl implements ExerciseService {
     @Override
     @Transactional
     public ExerciseFullDto createExercise(ExerciseCreateDto dto) {
-        log.info("Creating exercise  with name: {}", dto.name());
+        log.info("Creating exercise with name: {}", dto.name());
         validateUniqueName(dto.name());
         Exercise exercise = exerciseMapper.toEntity(dto);
         updateEquipmentLinks(exercise, dto.equipmentIds());
