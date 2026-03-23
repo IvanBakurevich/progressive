@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -20,8 +21,8 @@ public interface WorkoutController {
     @Operation(summary = "Получить список тренировок с пагинацией и фильтрами", description = "Возвращает краткую информацию о тренировках")
     @GetMapping
     Page<WorkoutShortDto> getAllWorkoutsPageable(
-            @Parameter(description = "Параметры пагинации") Pageable pageable,
-            @Parameter(description = "Фильтры") WorkoutFilter filter
+            @Parameter(description = "Параметры пагинации") @ParameterObject Pageable pageable,
+            @Parameter(description = "Фильтры") @ParameterObject WorkoutFilter filter
     );
 
     @Operation(summary = "Получить полную информацию о тренировке по ID")

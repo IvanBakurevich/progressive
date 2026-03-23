@@ -29,7 +29,7 @@ public class Exercise extends BaseEntity {
     @Enumerated(EnumType.STRING)
     private MeasurementType measurementType;
 
-    @BatchSize(size = 30)
+    @BatchSize(size = 20)
     @ElementCollection(targetClass = MuscleGroup.class)
     @CollectionTable(
             name = "exercise_muscle_groups",

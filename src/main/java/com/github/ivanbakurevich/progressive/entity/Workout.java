@@ -7,6 +7,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.BatchSize;
 
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -52,6 +53,7 @@ public class Workout extends BaseEntity {
     @Column(name = "status", nullable = false)
     private WorkoutStatus status;
 
+    @BatchSize(size = 20)
     @ManyToMany
     @JoinTable(
             name = "workout_equipment",
@@ -63,6 +65,7 @@ public class Workout extends BaseEntity {
     /**
      * Список упражнений в этой тренировке, отсортированный по полю position
      */
+    @BatchSize(size = 20)
     @OneToMany(mappedBy = "workout", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("position ASC")
     private Set<WorkoutItem> items = new LinkedHashSet<>();
