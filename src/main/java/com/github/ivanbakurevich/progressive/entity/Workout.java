@@ -1,0 +1,70 @@
+package com.github.ivanbakurevich.progressive.entity;
+
+import com.github.ivanbakurevich.progressive.enums.DifficultyLevel;
+import com.github.ivanbakurevich.progressive.enums.WorkoutStatus;
+import com.github.ivanbakurevich.progressive.enums.WorkoutType;
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.Set;
+
+@Entity
+@Getter
+@Setter
+@NoArgsConstructor
+@Table(name = "workouts")
+public class Workout extends BaseEntity {
+
+    /**
+     * Название тренировки (например, "Грудь + Трицепс", "Жиросжигающая №1")
+     */
+    @Column(name = "name", nullable = false)
+    private String name;
+
+    /**
+     * Подробное описание программы, рекомендации или инвентарь
+     */
+    @Column(name = "description", length = 1000)
+    private String description;
+
+    /**
+     * Тип выполнения: CLASSIC (упражнения по порядку) или CIRCUIT (круговая тренировка)
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "type", nullable = false)
+    private WorkoutType type;
+
+    /**
+     * Сложность тренировки
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "difficulty", nullable = false)
+    private DifficultyLevel difficulty;
+
+    /**
+     * Статус публикации: DRAFT (в работе), PUBLISHED (видна всем), ARCHIVED (скрыта)
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false)
+    private WorkoutStatus status;
+
+    @ManyToMany
+    @JoinTable(
+            name = "workout_equipment",
+            joinColumns = @JoinColumn(name = "workout_id"),
+            inverseJoinColumns = @JoinColumn(name = "equipment_id")
+    )
+    private Set<Equipment> equipment = new HashSet<>();
+
+    /**
+     * Список упражнений в этой тренировке, отсортированный по полю position
+     */
+    @OneToMany(mappedBy = "workout", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("position ASC")
+    private Set<WorkoutItem> items = new LinkedHashSet<>();
+
+}
