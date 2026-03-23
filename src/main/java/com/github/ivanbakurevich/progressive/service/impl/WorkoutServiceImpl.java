@@ -5,6 +5,8 @@ import com.github.ivanbakurevich.progressive.dto.WorkoutFilter;
 import com.github.ivanbakurevich.progressive.dto.WorkoutFullDto;
 import com.github.ivanbakurevich.progressive.dto.WorkoutShortDto;
 import com.github.ivanbakurevich.progressive.entity.Workout;
+import com.github.ivanbakurevich.progressive.enums.WorkoutStatus;
+import com.github.ivanbakurevich.progressive.exception.EntityNotFoundException;
 import com.github.ivanbakurevich.progressive.mapper.WorkoutMapper;
 import com.github.ivanbakurevich.progressive.repository.WorkoutRepository;
 import com.github.ivanbakurevich.progressive.repository.specification.WorkoutSpecifications;
@@ -55,19 +57,29 @@ public class WorkoutServiceImpl implements WorkoutService {
     @Override
     @Transactional
     public void publishWorkout(Long id) {
-
+        log.info("Publishing workout with id: {}", id);
+        updateStatus(id, WorkoutStatus.PUBLISHED, "Publishing");
+        log.info("Successfully published workout with id: {}", id);
     }
 
     @Override
     @Transactional
     public void archiveWorkout(Long id) {
+        log.info("Archiving workout with id: {}", id);
+        updateStatus(id, WorkoutStatus.ARCHIVED, "Archiving");
+        log.info("Successfully archived workout with id: {}", id);
 
     }
 
     @Override
     @Transactional
     public void deleteWorkoutById(Long id) {
-
+        log.info("Deleting workout with id: {}", id);
+        if (!workoutRepository.existsById(id)) {
+            throw new EntityNotFoundException(String.format("Workout with id %s not found", id));
+        }
+        workoutRepository.deleteById(id);
+        log.info("Successfully deleted workout with id: {}", id);
     }
 
     private Specification<Workout> buildSpecification(WorkoutFilter filter) {
@@ -82,5 +94,12 @@ public class WorkoutServiceImpl implements WorkoutService {
                 )
                 .filter(Objects::nonNull)
                 .reduce(Specification.unrestricted(), Specification::and);
+    }
+
+    private void updateStatus(Long id, WorkoutStatus newStatus, String operation) {
+        Workout workout = workoutRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        String.format("%s failed. Workout with id %s not found", operation, id)));
+        workout.setStatus(newStatus);
     }
 }
