@@ -28,7 +28,7 @@ public class Workout extends BaseEntity {
     /**
      * Подробное описание программы, рекомендации или инвентарь
      */
-    @Column(name = "description", length = 1000)
+    @Column(name = "description", length = 1000)//TODO 2048 next migration
     private String description;
 
     /**
