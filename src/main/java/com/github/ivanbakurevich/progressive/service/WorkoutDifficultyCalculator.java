@@ -16,7 +16,7 @@ public class WorkoutDifficultyCalculator {
 
     private final WorkoutDifficultyProperties properties;
 
-    public DifficultyLevel calculateDifficulty(Collection<Exercise> exercises) {
+    public DifficultyLevel calculate(Collection<Exercise> exercises) {
         if (exercises.isEmpty()) return DifficultyLevel.BEGINNER;
 
         double average = exercises.stream()

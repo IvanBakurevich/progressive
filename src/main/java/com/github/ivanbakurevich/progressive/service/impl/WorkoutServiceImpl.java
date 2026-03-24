@@ -85,7 +85,7 @@ public class WorkoutServiceImpl implements WorkoutService {
         linkExercisesToItems(workout, exerciseMap, dto.items());
 
         if (workout.getDifficulty() == null) {
-            DifficultyLevel calculated = workoutDifficultyCalculator.calculateDifficulty(foundExercises);
+            DifficultyLevel calculated = workoutDifficultyCalculator.calculate(foundExercises);
             log.debug("Auto-calculated difficulty for workout: {}", calculated);
             workout.setDifficulty(calculated);
         }
