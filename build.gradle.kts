@@ -6,6 +6,7 @@ val mapstructVersion = "1.6.3"
 val flywayVersion = "12.1.0"
 val postgreDriverVersion = "42.7.3"
 val h2DriverVersion = "2.2.224"
+val testcontainersVersion = "1.19.8"
 val springdocVersion = "3.0.2"
 
 
@@ -52,6 +53,9 @@ dependencies {
     testAnnotationProcessor("org.projectlombok:lombok:$lombokVersion")
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
+    testImplementation("org.springframework.boot:spring-boot-testcontainers")
+    testImplementation("org.testcontainers:testcontainers-junit-jupiter")
+    testImplementation("org.testcontainers:testcontainers-postgresql")
 
     testRuntimeOnly("com.h2database:h2:$h2DriverVersion")
 }

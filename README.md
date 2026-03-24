@@ -9,6 +9,7 @@
 | POSTGRES_PASSWORD         | postgres                                     | Пароль для подключения к PostgreSQL                |
 | HIBERNATE_CONNECTION_POOL | 10                                           | Максимальное количество соединений в пуле HikariCP |
 
+[//]: # (TODO внести настроки приложение в таблицу окружений)
 ## Проверка состояния приложения
 
 Эндпоинты для liveness/readiness проб (Kubernetes, оркестраторы):
