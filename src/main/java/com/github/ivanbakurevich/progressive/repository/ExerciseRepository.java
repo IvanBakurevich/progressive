@@ -21,8 +21,8 @@ public interface ExerciseRepository extends JpaRepository<Exercise, Long>, JpaSp
     })
     Optional<Exercise> findWithFullDetailsById(Long id);
 
-    @EntityGraph(attributePaths = {"equipment"})
-    List<Exercise> findAllWithEquipmentByIdIn(Collection<Long> ids);
+    @EntityGraph(attributePaths = {"equipment", "muscleGroups"})
+    List<Exercise> findAllWithEquipmentMuscleGroupsByIdIn(Collection<Long> ids);
 
     boolean existsByName(String name);
 }

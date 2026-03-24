@@ -1,11 +1,13 @@
 package com.github.ivanbakurevich.progressive.dto;
 
 import com.github.ivanbakurevich.progressive.enums.DifficultyLevel;
+import com.github.ivanbakurevich.progressive.enums.MuscleGroup;
 import com.github.ivanbakurevich.progressive.enums.WorkoutStatus;
 import com.github.ivanbakurevich.progressive.enums.WorkoutType;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.util.List;
+import java.util.Set;
 
 //TODO task: заполнить javadoc в энтитях и енамах
 //TODO task: заполнить schema в дто для сваггера по примеру
@@ -24,6 +26,8 @@ public record WorkoutShortDto(
         @Schema(description = "Общее количество упражнений в тренировке", example = "5")
         Integer itemsCount,
         @Schema(description = "Список необходимого оборудования для всей тренировки")
-        List<EquipmentDto> equipment
+        List<EquipmentDto> equipment,
+        @Schema(description = "Мышцы, задействованные в упражнениях тренировки")
+        Set<MuscleGroup> muscleGroups
 ) {
 }

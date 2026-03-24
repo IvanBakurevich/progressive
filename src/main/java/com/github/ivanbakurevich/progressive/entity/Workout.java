@@ -1,6 +1,7 @@
 package com.github.ivanbakurevich.progressive.entity;
 
 import com.github.ivanbakurevich.progressive.enums.DifficultyLevel;
+import com.github.ivanbakurevich.progressive.enums.MuscleGroup;
 import com.github.ivanbakurevich.progressive.enums.WorkoutStatus;
 import com.github.ivanbakurevich.progressive.enums.WorkoutType;
 import jakarta.persistence.*;
@@ -29,7 +30,7 @@ public class Workout extends BaseEntity {
     /**
      * Подробное описание программы, рекомендации или инвентарь
      */
-    @Column(name = "description", length = 1000)//TODO 2048 next migration
+    @Column(name = "description", length = 2048)
     private String description;
 
     /**
@@ -61,6 +62,16 @@ public class Workout extends BaseEntity {
             inverseJoinColumns = @JoinColumn(name = "equipment_id")
     )
     private Set<Equipment> equipment = new HashSet<>();
+
+    @BatchSize(size = 20)
+    @ElementCollection(targetClass = MuscleGroup.class)
+    @CollectionTable(
+            name = "workout_muscle_groups",
+            joinColumns = @JoinColumn(name = "workout_id")
+    )
+    @Column(name = "muscle_group", nullable = false)
+    @Enumerated(EnumType.STRING)
+    private Set<MuscleGroup> muscleGroups = new HashSet<>();
 
     /**
      * Список упражнений в этой тренировке, отсортированный по полю position

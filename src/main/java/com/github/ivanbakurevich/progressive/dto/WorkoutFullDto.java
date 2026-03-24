@@ -1,12 +1,10 @@
 package com.github.ivanbakurevich.progressive.dto;
 
-import com.github.ivanbakurevich.progressive.enums.DifficultyLevel;
-import com.github.ivanbakurevich.progressive.enums.TrainingPhase;
-import com.github.ivanbakurevich.progressive.enums.WorkoutStatus;
-import com.github.ivanbakurevich.progressive.enums.WorkoutType;
+import com.github.ivanbakurevich.progressive.enums.*;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.util.List;
+import java.util.Set;
 
 @Schema(description = "Полная информация о тренировке")
 public record WorkoutFullDto(
@@ -24,6 +22,8 @@ public record WorkoutFullDto(
         WorkoutStatus status,
         @Schema(description = "Список необходимого оборудования для всей тренировки")
         List<EquipmentDto> equipment,
+        @Schema(description = "Мышцы, задействованные в упражнениях тренировки")
+        Set<MuscleGroup> muscleGroups,
         @Schema(description = "Список упражнений в плане")
         List<WorkoutItemFullDto> items
 ) {

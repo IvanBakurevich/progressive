@@ -3,6 +3,7 @@ package com.github.ivanbakurevich.progressive.repository.specification;
 import com.github.ivanbakurevich.progressive.entity.Workout;
 import com.github.ivanbakurevich.progressive.entity.WorkoutItem;
 import com.github.ivanbakurevich.progressive.enums.DifficultyLevel;
+import com.github.ivanbakurevich.progressive.enums.MuscleGroup;
 import com.github.ivanbakurevich.progressive.enums.WorkoutStatus;
 import com.github.ivanbakurevich.progressive.enums.WorkoutType;
 import jakarta.persistence.criteria.Join;
@@ -36,6 +37,17 @@ public class WorkoutSpecifications {
     public Specification<Workout> hasAnyStatusIn(Set<WorkoutStatus> statuses) {
         return hasAnyIn("status", statuses);
 
+    }
+
+    public Specification<Workout> hasAllMuscleGroups(Set<MuscleGroup> groups) {
+        return (root, query, cb) -> {
+            if (groups == null || groups.isEmpty()) return null;
+
+            Join<Workout, MuscleGroup> join = root.join("muscleGroups");
+            query.groupBy(root.get("id"));
+            query.having(cb.equal(cb.count(join), (long) groups.size()));
+            return join.in(groups);
+        };
     }
 
     public Specification<Workout> itemsCountInRange(Integer min, Integer max) {

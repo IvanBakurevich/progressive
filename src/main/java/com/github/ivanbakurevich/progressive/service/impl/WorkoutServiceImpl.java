@@ -9,6 +9,7 @@ import com.github.ivanbakurevich.progressive.entity.Exercise;
 import com.github.ivanbakurevich.progressive.entity.Workout;
 import com.github.ivanbakurevich.progressive.entity.WorkoutItem;
 import com.github.ivanbakurevich.progressive.enums.DifficultyLevel;
+import com.github.ivanbakurevich.progressive.enums.MuscleGroup;
 import com.github.ivanbakurevich.progressive.enums.WorkoutStatus;
 import com.github.ivanbakurevich.progressive.exception.EntityNotFoundException;
 import com.github.ivanbakurevich.progressive.mapper.WorkoutMapper;
@@ -76,7 +77,7 @@ public class WorkoutServiceImpl implements WorkoutService {
                 .map(WorkoutCreateDto.WorkoutItemCreateDto::exerciseId)
                 .toList();
 
-        List<Exercise> foundExercises = exerciseRepository.findAllWithEquipmentByIdIn(exerciseIds);
+        List<Exercise> foundExercises = exerciseRepository.findAllWithEquipmentMuscleGroupsByIdIn(exerciseIds);
         ValidationUtils.verifyAllIdsFound(foundExercises, exerciseIds, "Exercise");
         Map<Long, Exercise> exerciseMap = foundExercises.stream()
                 .collect(Collectors.toMap(Exercise::getId, Function.identity()));
@@ -93,6 +94,11 @@ public class WorkoutServiceImpl implements WorkoutService {
                 .flatMap(e -> e.getEquipment().stream())
                 .collect(Collectors.toSet());
         workout.setEquipment(aggregatedEquipment);
+
+        Set<MuscleGroup> aggregatedMuscleGroups = foundExercises.stream()
+                .flatMap(e -> e.getMuscleGroups().stream())
+                .collect(Collectors.toSet());
+        workout.setMuscleGroups(aggregatedMuscleGroups);
 
         Workout saved = workoutRepository.save(workout);
         log.info("Successfully created workout with id: {}", saved.getId());
@@ -135,7 +141,8 @@ public class WorkoutServiceImpl implements WorkoutService {
                         WorkoutSpecifications.hasAnyDifficultyIn(filter.difficulties()),
                         WorkoutSpecifications.hasAnyStatusIn(filter.statuses()),
                         WorkoutSpecifications.itemsCountInRange(filter.minItemsCount(), filter.maxItemsCount()),
-                        WorkoutSpecifications.hasOnlyAllowedEquipment(filter.equipmentIds())
+                        WorkoutSpecifications.hasOnlyAllowedEquipment(filter.equipmentIds()),
+                        WorkoutSpecifications.hasAllMuscleGroups(filter.muscleGroups())
                 )
                 .filter(Objects::nonNull)
                 .reduce(Specification.unrestricted(), Specification::and);
