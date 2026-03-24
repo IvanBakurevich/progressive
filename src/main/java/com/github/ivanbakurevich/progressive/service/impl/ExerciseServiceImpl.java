@@ -65,6 +65,7 @@ public class ExerciseServiceImpl implements ExerciseService {
         checkDefaultParametersConsistency(exercise);
 
         Exercise saved = exerciseRepository.save(exercise);
+        log.info("Successfully created exercise with id: {}", saved.getId());
         return exerciseMapper.toFullDto(saved);
     }
 

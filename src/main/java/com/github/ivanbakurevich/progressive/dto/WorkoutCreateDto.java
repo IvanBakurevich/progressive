@@ -40,11 +40,16 @@ public record WorkoutCreateDto(
             @Positive Integer reps,
             @Positive Integer duration,
             @Positive Integer distance,
-            boolean toFailure,
+            Boolean toFailure,
 
             @NotNull(message = "Rest time must be specified (can be 0)")
             @PositiveOrZero Integer restTime
     ) {
+
+        public WorkoutSetCreateDto {
+            if (toFailure == null) toFailure = false;
+        }
+
         @JsonIgnore
         @AssertTrue(message = "At least one performance metric (reps, duration, distance or toFailure) must be specified")
         public boolean hasAtLeastOneValidPerformanceMetric() {

@@ -4,13 +4,20 @@ import com.github.ivanbakurevich.progressive.dto.WorkoutCreateDto;
 import com.github.ivanbakurevich.progressive.dto.WorkoutFilter;
 import com.github.ivanbakurevich.progressive.dto.WorkoutFullDto;
 import com.github.ivanbakurevich.progressive.dto.WorkoutShortDto;
+import com.github.ivanbakurevich.progressive.entity.Equipment;
+import com.github.ivanbakurevich.progressive.entity.Exercise;
 import com.github.ivanbakurevich.progressive.entity.Workout;
+import com.github.ivanbakurevich.progressive.entity.WorkoutItem;
+import com.github.ivanbakurevich.progressive.enums.DifficultyLevel;
 import com.github.ivanbakurevich.progressive.enums.WorkoutStatus;
 import com.github.ivanbakurevich.progressive.exception.EntityNotFoundException;
 import com.github.ivanbakurevich.progressive.mapper.WorkoutMapper;
+import com.github.ivanbakurevich.progressive.repository.ExerciseRepository;
 import com.github.ivanbakurevich.progressive.repository.WorkoutRepository;
 import com.github.ivanbakurevich.progressive.repository.specification.WorkoutSpecifications;
+import com.github.ivanbakurevich.progressive.service.WorkoutDifficultyCalculator;
 import com.github.ivanbakurevich.progressive.service.WorkoutService;
+import com.github.ivanbakurevich.progressive.util.ValidationUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -19,7 +26,12 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Service
@@ -28,7 +40,9 @@ import java.util.stream.Stream;
 public class WorkoutServiceImpl implements WorkoutService {
 
     private final WorkoutRepository workoutRepository;
+    private final ExerciseRepository exerciseRepository;
     private final WorkoutMapper workoutMapper;
+    private final WorkoutDifficultyCalculator workoutDifficultyCalculator;
 
     @Override
     @Transactional(readOnly = true)
@@ -54,7 +68,35 @@ public class WorkoutServiceImpl implements WorkoutService {
     @Override
     @Transactional
     public WorkoutFullDto createWorkout(WorkoutCreateDto dto) {
-        return null;
+        log.info("Creating new workout draft: {}", dto.name());
+        Workout workout = workoutMapper.toEntity(dto);
+        workout.setStatus(WorkoutStatus.DRAFT);
+
+        List<Long> exerciseIds = dto.items().stream()
+                .map(WorkoutCreateDto.WorkoutItemCreateDto::exerciseId)
+                .toList();
+
+        List<Exercise> foundExercises = exerciseRepository.findAllWithEquipmentByIdIn(exerciseIds);
+        ValidationUtils.verifyAllIdsFound(foundExercises, exerciseIds, "Exercise");
+        Map<Long, Exercise> exerciseMap = foundExercises.stream()
+                .collect(Collectors.toMap(Exercise::getId, Function.identity()));
+        // Порядок в workout.getItems() соответствует порядку в dto.items() из-за LinkedHashSet
+        linkExercisesToItems(workout, exerciseMap, dto.items());
+
+        if (workout.getDifficulty() == null) {
+            DifficultyLevel calculated = workoutDifficultyCalculator.calculateDifficulty(foundExercises);
+            log.debug("Auto-calculated difficulty for workout: {}", calculated);
+            workout.setDifficulty(calculated);
+        }
+
+        Set<Equipment> aggregatedEquipment = foundExercises.stream()
+                .flatMap(e -> e.getEquipment().stream())
+                .collect(Collectors.toSet());
+        workout.setEquipment(aggregatedEquipment);
+
+        Workout saved = workoutRepository.save(workout);
+        log.info("Successfully created workout with id: {}", saved.getId());
+        return workoutMapper.toFullDto(saved);
     }
 
     @Override
@@ -104,5 +146,16 @@ public class WorkoutServiceImpl implements WorkoutService {
                 .orElseThrow(() -> new EntityNotFoundException(
                         String.format("%s failed. Workout with id %s not found", operation, id)));
         workout.setStatus(newStatus);
+    }
+
+    private void linkExercisesToItems(Workout workout,
+                                      Map<Long, Exercise> exerciseMap,
+                                      List<WorkoutCreateDto.WorkoutItemCreateDto> itemDtos) {
+        int index = 0;
+        for (WorkoutItem item : workout.getItems()) {
+            Long exId = itemDtos.get(index).exerciseId();
+            item.setExercise(exerciseMap.get(exId));
+            index++;
+        }
     }
 }
