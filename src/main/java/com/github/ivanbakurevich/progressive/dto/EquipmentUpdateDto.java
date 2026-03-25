@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Size;
 
+//TODO task: прописать явные сообщения валидации дто на английском,  зафиксировать в unit-тестах дто
 public record EquipmentUpdateDto(
         @Size(max = 255)
         String name,

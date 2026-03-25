@@ -1,5 +1,6 @@
 package com.github.ivanbakurevich.progressive.unit.service;
 
+import com.github.ivanbakurevich.progressive.annotation.Unit;
 import com.github.ivanbakurevich.progressive.config.properties.WorkoutDifficultyProperties;
 import com.github.ivanbakurevich.progressive.entity.Exercise;
 import com.github.ivanbakurevich.progressive.enums.DifficultyLevel;
@@ -17,6 +18,8 @@ import java.util.stream.Stream;
 import static com.github.ivanbakurevich.progressive.enums.DifficultyLevel.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+@Unit
+@DisplayName("Unit: WorkoutDifficultyCalculator test")
 class WorkoutDifficultyCalculatorTest {
 
     private WorkoutDifficultyCalculator calculator;

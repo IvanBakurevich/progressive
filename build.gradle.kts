@@ -12,6 +12,7 @@ val instancioVersion = "5.5.1"
 
 plugins {
     java
+    jacoco
     id("org.springframework.boot") version "4.0.3"
     id("io.spring.dependency-management") version "1.1.7"
 }
@@ -53,7 +54,7 @@ dependencies {
     testAnnotationProcessor("org.projectlombok:lombok:$lombokVersion")
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
-    testImplementation ("org.springframework.boot:spring-boot-webtestclient")
+    testImplementation("org.springframework.boot:spring-boot-webtestclient")
 
     testImplementation("org.springframework.boot:spring-boot-testcontainers")
     testImplementation("org.testcontainers:testcontainers-junit-jupiter")
@@ -63,6 +64,20 @@ dependencies {
     testRuntimeOnly("com.h2database:h2:$h2DriverVersion")
 }
 
-tasks.withType<Test> {
-    useJUnitPlatform()
+jacoco {
+    toolVersion = "0.8.14"
+}
+
+tasks {
+    withType<Test> {
+        useJUnitPlatform()
+    }
+
+    jacocoTestReport {
+        dependsOn(test)
+        reports {
+            xml.required.set(true) // для Sonar
+            html.required.set(true)
+        }
+    }
 }

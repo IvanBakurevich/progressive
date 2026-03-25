@@ -1,5 +1,6 @@
 package com.github.ivanbakurevich.progressive.unit.mapper;
 
+import com.github.ivanbakurevich.progressive.annotation.Unit;
 import com.github.ivanbakurevich.progressive.dto.EquipmentCreateDto;
 import com.github.ivanbakurevich.progressive.dto.EquipmentDto;
 import com.github.ivanbakurevich.progressive.dto.EquipmentUpdateDto;
@@ -12,6 +13,8 @@ import org.mapstruct.factory.Mappers;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@Unit
+@DisplayName("Unit: EquipmentCreateDto validation test")
 class EquipmentMapperTest {
 
     private final EquipmentMapper mapper = Mappers.getMapper(EquipmentMapper.class);

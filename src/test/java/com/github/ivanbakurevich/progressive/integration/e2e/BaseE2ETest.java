@@ -1,15 +1,12 @@
 package com.github.ivanbakurevich.progressive.integration.e2e;
 
-import com.github.ivanbakurevich.progressive.util.constants.SpringProfile;
-import org.springframework.boot.test.context.SpringBootTest;
+import com.github.ivanbakurevich.progressive.annotation.E2E;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
-import org.springframework.test.context.ActiveProfiles;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@ActiveProfiles(SpringProfile.INTEGRATION_E2E_TEST)
+@E2E
 @Testcontainers
 public abstract class BaseE2ETest {
 
