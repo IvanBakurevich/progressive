@@ -6,8 +6,8 @@ val mapstructVersion = "1.6.3"
 val flywayVersion = "12.1.0"
 val postgreDriverVersion = "42.7.3"
 val h2DriverVersion = "2.2.224"
-val testcontainersVersion = "1.19.8"
 val springdocVersion = "3.0.2"
+val instancioVersion = "5.5.1"
 
 
 plugins {
@@ -58,6 +58,7 @@ dependencies {
     testImplementation("org.springframework.boot:spring-boot-testcontainers")
     testImplementation("org.testcontainers:testcontainers-junit-jupiter")
     testImplementation("org.testcontainers:testcontainers-postgresql")
+    testImplementation("org.instancio:instancio-junit:$instancioVersion")
 
     testRuntimeOnly("com.h2database:h2:$h2DriverVersion")
 }

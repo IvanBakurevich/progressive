@@ -17,7 +17,7 @@ import java.util.stream.Stream;
 import static com.github.ivanbakurevich.progressive.enums.DifficultyLevel.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class WorkoutDifficultyCalculatorTest {
+class WorkoutDifficultyCalculatorTest {
 
     private WorkoutDifficultyCalculator calculator;
 
