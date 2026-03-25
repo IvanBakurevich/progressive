@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-@Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
+@Mapper(config = BaseMapper.class)
 public interface ExerciseMapper extends BaseMapper<Exercise, ExerciseShortDto> {
 
     @Mapping(target = "trainingPhases", source = "allowedPhases")
@@ -32,19 +32,19 @@ public interface ExerciseMapper extends BaseMapper<Exercise, ExerciseShortDto> {
         return tip == null ? null : tip.getContent();
     }
 
+    @InheritConfiguration(name = "toEntity")
     Exercise toEntity(ExerciseCreateDto exerciseCreateDto);
 
+    @InheritConfiguration(name = "toEntity")
     ExerciseDetails toDetailsEntity(ExerciseCreateDto.ExerciseDetailsCreateDto dto);
 
-    @Mapping(target = "id", ignore = true)
     @Mapping(target = "equipment", ignore = true)
     @Mapping(target = "allowedPhases", source = "allowedPhases")
-    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+    @InheritConfiguration(name = "partialUpdate")
     void partialUpdate(ExerciseUpdateDto dto, @MappingTarget Exercise entity);
 
-    @Mapping(target = "id", ignore = true)
     @Mapping(target = "exercise", ignore = true)
-    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+    @InheritConfiguration(name = "partialUpdate")
     void updateDetails(ExerciseUpdateDto.ExerciseDetailsUpdateDto dto, @MappingTarget ExerciseDetails entity);
 
     @AfterMapping

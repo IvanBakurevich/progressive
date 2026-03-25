@@ -8,7 +8,7 @@ import com.github.ivanbakurevich.progressive.entity.WorkoutItem;
 import com.github.ivanbakurevich.progressive.entity.WorkoutSet;
 import org.mapstruct.*;
 
-@Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
+@Mapper(config = BaseMapper.class, uses = EquipmentMapper.class)
 public interface WorkoutMapper extends BaseMapper<Workout, WorkoutShortDto> {
 
     @Override
@@ -17,7 +17,10 @@ public interface WorkoutMapper extends BaseMapper<Workout, WorkoutShortDto> {
 
     WorkoutFullDto toFullDto(Workout entity);
 
+    //TODO task: потенциально опасная логика с игнором, мб переписать, добавить мапперы для item и set
+    // логику aftermapping так же разнести по мапперам чайлдов
     @BeanMapping(unmappedTargetPolicy = ReportingPolicy.IGNORE)
+//    @InheritConfiguration(name = "toEntity")
     Workout toEntity(WorkoutCreateDto dto);
 
 
