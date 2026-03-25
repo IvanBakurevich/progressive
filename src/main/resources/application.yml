@@ -28,7 +28,7 @@ management:
     enabled-by-default: true
     web:
       exposure:
-        include: health, metrics, prometheus, threaddump, heapdump
+        include: health, metrics, prometheus
   endpoint:
     health:
       show-details: always

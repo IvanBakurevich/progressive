@@ -16,6 +16,12 @@ logging:
   level:
     com.github.ivanbakurevich.progressive: DEBUG
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+
 #logging:
 #  level:
 #    org.flywaydb: DEBUG
