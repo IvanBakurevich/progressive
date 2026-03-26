@@ -1,7 +1,6 @@
 package com.github.ivanbakurevich.progressive.service;
 
 import com.github.ivanbakurevich.progressive.dto.*;
-import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 

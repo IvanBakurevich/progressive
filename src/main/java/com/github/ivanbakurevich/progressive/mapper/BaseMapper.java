@@ -3,7 +3,7 @@ package com.github.ivanbakurevich.progressive.mapper;
 import com.github.ivanbakurevich.progressive.entity.BaseEntity;
 import org.mapstruct.*;
 
-@MapperConfig(componentModel = MappingConstants.ComponentModel.SPRING)
+@MapperConfig(componentModel = MappingConstants.ComponentModel.SPRING, injectionStrategy = InjectionStrategy.CONSTRUCTOR)
 public interface BaseMapper<E extends BaseEntity, D> {
 
     @Mapping(target = "id", ignore = true)
