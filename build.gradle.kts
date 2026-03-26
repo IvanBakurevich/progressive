@@ -70,7 +70,23 @@ jacoco {
 
 tasks {
     withType<Test> {
-        useJUnitPlatform()
+        testClassesDirs = sourceSets["test"].output.classesDirs
+        classpath = sourceSets["test"].runtimeClasspath
+        systemProperty("user.language", "en")
+    }
+
+    test {
+        useJUnitPlatform {
+            excludeTags.add("e2e")
+        }
+    }
+
+    register<Test>("integrationTest") {
+        group = "verification"
+        description = "Runs all integration tests including E2E"
+        useJUnitPlatform {
+            includeTags.add("integration")
+        }
     }
 
     jacocoTestReport {

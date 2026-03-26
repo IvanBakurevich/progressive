@@ -14,7 +14,7 @@ import org.mapstruct.factory.Mappers;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Unit
-@DisplayName("Unit: EquipmentCreateDto validation test")
+@DisplayName("Unit: EquipmentMapper test")
 class EquipmentMapperTest {
 
     private final EquipmentMapper mapper = Mappers.getMapper(EquipmentMapper.class);
