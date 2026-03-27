@@ -9,18 +9,22 @@ import com.github.ivanbakurevich.progressive.exception.EntityNotFoundException;
 import com.github.ivanbakurevich.progressive.mapper.EquipmentMapper;
 import com.github.ivanbakurevich.progressive.repository.EquipmentRepository;
 import com.github.ivanbakurevich.progressive.service.EquipmentService;
+import com.github.ivanbakurevich.progressive.service.EquipmentServiceInternal;
+import com.github.ivanbakurevich.progressive.util.ValidationUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 @Service
 @Slf4j
 @RequiredArgsConstructor
-public class EquipmentServiceImpl implements EquipmentService {
+public class EquipmentServiceImpl implements EquipmentService, EquipmentServiceInternal {
 
     private final EquipmentRepository equipmentRepository;
     private final EquipmentMapper equipmentMapper;
@@ -87,5 +91,13 @@ public class EquipmentServiceImpl implements EquipmentService {
         if (equipmentRepository.existsByName(name)) {
             throw new AlreadyExistsException(String.format("Equipment with name %s already exists", name));
         }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Equipment> requireEquipmentsByIds(Collection<Long> ids) {
+        List<Equipment> equipments = equipmentRepository.findAllById(ids);
+        ValidationUtils.verifyAllIdsFound(equipments, ids, "equipment");
+        return equipments;
     }
 }

@@ -24,6 +24,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicLong;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -80,7 +82,7 @@ class EquipmentServiceTest {
     }
 
     @Test
-    void getEquipmentById_WhenExists_ReturnsDto() {
+    void getEquipmentById_WhenExists_ReturnsEquipment() {
         Equipment equipment = Instancio.create(Equipment.class);
         Long id = equipment.getId();
         when(equipmentRepository.findById(id)).thenReturn(Optional.of(equipment));
@@ -279,4 +281,34 @@ class EquipmentServiceTest {
         verifyNoMoreInteractions(equipmentRepository);
         verifyNoInteractions(equipmentMapper);
     }
+
+    @Test
+    void requireEquipmentsByIds_WhenExists_ReturnsResult() {
+        Set<Long> ids = Set.of(1L, 2L, 3L);
+        AtomicLong counter = new AtomicLong(0);
+        List<Equipment> equipments = Instancio.ofList(Equipment.class).size(3)
+                .supply(field(Equipment::getId), counter::incrementAndGet)
+                .create();
+        when(equipmentRepository.findAllById(ids)).thenReturn(equipments);
+
+        List<Equipment> result = equipmentService.requireEquipmentsByIds(ids);
+        assertThat(result)
+                .isNotNull()
+                .containsExactlyInAnyOrderElementsOf(equipments);
+    }
+
+    @Test
+    void requireEquipmentsByIds_WhenNotAllExists_ThrowsException() {
+        Set<Long> ids = Set.of(1L, 2L, 3L);
+        AtomicLong counter = new AtomicLong(0);
+        List<Equipment> equipments = Instancio.ofList(Equipment.class).size(2)
+                .supply(field(Equipment::getId), counter::incrementAndGet)
+                .create();
+        when(equipmentRepository.findAllById(ids)).thenReturn(equipments);
+
+        assertThatThrownBy(() -> equipmentService.requireEquipmentsByIds(ids))
+                .isInstanceOf(EntityNotFoundException.class);
+    }
+
+
 }

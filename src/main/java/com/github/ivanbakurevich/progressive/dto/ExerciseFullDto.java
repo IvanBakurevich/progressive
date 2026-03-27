@@ -1,11 +1,13 @@
 package com.github.ivanbakurevich.progressive.dto;
 
 import com.github.ivanbakurevich.progressive.enums.*;
+import lombok.experimental.FieldNameConstants;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+@FieldNameConstants
 public record ExerciseFullDto(
         Long id,
         String name,
@@ -17,6 +19,7 @@ public record ExerciseFullDto(
         List<EquipmentDto> equipment,
         ExerciseDetailsDto details
 ) {
+    @FieldNameConstants
     public record ExerciseDetailsDto(
             String description,
             String imageUrl,

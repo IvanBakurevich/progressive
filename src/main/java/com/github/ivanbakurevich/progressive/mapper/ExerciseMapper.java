@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-@Mapper(config = BaseMapper.class)
+@Mapper(config = BaseMapper.class, uses = {EquipmentMapper.class})
 public interface ExerciseMapper extends BaseMapper<Exercise, ExerciseShortDto> {
 
     @Mapping(target = "trainingPhases", source = "allowedPhases")

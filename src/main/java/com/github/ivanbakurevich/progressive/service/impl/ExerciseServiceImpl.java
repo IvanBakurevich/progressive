@@ -3,16 +3,14 @@ package com.github.ivanbakurevich.progressive.service.impl;
 import com.github.ivanbakurevich.progressive.dto.*;
 import com.github.ivanbakurevich.progressive.entity.Equipment;
 import com.github.ivanbakurevich.progressive.entity.Exercise;
-import com.github.ivanbakurevich.progressive.entity.ExerciseDetails;
-import com.github.ivanbakurevich.progressive.enums.MeasurementType;
 import com.github.ivanbakurevich.progressive.exception.AlreadyExistsException;
 import com.github.ivanbakurevich.progressive.exception.EntityNotFoundException;
 import com.github.ivanbakurevich.progressive.mapper.ExerciseMapper;
 import com.github.ivanbakurevich.progressive.repository.EquipmentRepository;
 import com.github.ivanbakurevich.progressive.repository.ExerciseRepository;
 import com.github.ivanbakurevich.progressive.repository.specification.ExerciseSpecifications;
+import com.github.ivanbakurevich.progressive.service.EquipmentServiceInternal;
 import com.github.ivanbakurevich.progressive.service.ExerciseService;
-import com.github.ivanbakurevich.progressive.util.ValidationUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -21,7 +19,10 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Stream;
 
 @Service
@@ -30,8 +31,8 @@ import java.util.stream.Stream;
 public class ExerciseServiceImpl implements ExerciseService {
 
     private final ExerciseRepository exerciseRepository;
-    private final EquipmentRepository equipmentRepository;
     private final ExerciseMapper exerciseMapper;
+    private final EquipmentServiceInternal equipmentServiceInternal;
 
     @Override
     @Transactional(readOnly = true)
@@ -119,8 +120,7 @@ public class ExerciseServiceImpl implements ExerciseService {
                 return;
             }
             log.debug("Linking equipment IDs {} to exercise", equipmentIds);
-            List<Equipment> equipments = equipmentRepository.findAllById(equipmentIds);
-            ValidationUtils.verifyAllIdsFound(equipments, equipmentIds, "equipment");
+            List<Equipment> equipments = equipmentServiceInternal.requireEquipmentsByIds(equipmentIds);
             exercise.setEquipment(new HashSet<>(equipments));
         }
     }
