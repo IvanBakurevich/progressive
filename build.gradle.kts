@@ -90,7 +90,7 @@ tasks {
     }
 
     jacocoTestReport {
-        dependsOn(test)
+        dependsOn(test, named("integrationTest"))
         reports {
             xml.required.set(true) // для Sonar
             html.required.set(true)
