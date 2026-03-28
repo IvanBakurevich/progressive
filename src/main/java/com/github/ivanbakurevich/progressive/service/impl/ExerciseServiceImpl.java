@@ -103,6 +103,10 @@ public class ExerciseServiceImpl implements ExerciseService {
 
     private Specification<Exercise> buildSpecification(ExerciseFilter filter) {
         log.debug("Building dynamic specification for filter: {}", filter);
+        if (filter == null) {
+            return Specification.unrestricted();
+        }
+
         return Stream.of(
                         ExerciseSpecifications.hasExerciseType(filter.type()),
                         ExerciseSpecifications.hasDifficultyLevel(filter.difficulty()),

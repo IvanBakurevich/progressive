@@ -18,6 +18,7 @@ public enum MeasurementType {
     private final String description;
     private final Set<ParameterKey> allowedKeys;
 
+    //TODO unit test
     public void validateKeysAndValues(Map<ParameterKey, Object> params) {
         if (params == null || params.isEmpty()) return;
 

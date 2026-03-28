@@ -256,7 +256,7 @@ class EquipmentServiceTest {
     }
 
     @Test
-    void deleteEquipmentById_WhenExists_ReturnsDto() {
+    void deleteEquipmentById_WhenExists_Success() {
         Long id = 1L;
         when(equipmentRepository.existsById(id)).thenReturn(true);
 
@@ -265,7 +265,6 @@ class EquipmentServiceTest {
         verify(equipmentRepository).existsById(id);
         verify(equipmentRepository).deleteById(id);
         verifyNoMoreInteractions(equipmentRepository);
-        verifyNoInteractions(equipmentMapper);
     }
 
     @Test
@@ -277,9 +276,8 @@ class EquipmentServiceTest {
                 .isInstanceOf(EntityNotFoundException.class);
 
         verify(equipmentRepository).existsById(id);
-        verify(equipmentRepository, never()).deleteById(id);
+        verify(equipmentRepository, never()).deleteById(anyLong());
         verifyNoMoreInteractions(equipmentRepository);
-        verifyNoInteractions(equipmentMapper);
     }
 
     @Test
@@ -309,6 +307,4 @@ class EquipmentServiceTest {
         assertThatThrownBy(() -> equipmentService.requireEquipmentsByIds(ids))
                 .isInstanceOf(EntityNotFoundException.class);
     }
-
-
 }

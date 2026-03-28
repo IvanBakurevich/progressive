@@ -18,6 +18,7 @@ public enum ParameterKey {
     private final String unit;
     private final Double fractionalStep;
 
+    //TODO unit test
     public void validateValue(Object value) {
         if (value == null) return;
 
