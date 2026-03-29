@@ -61,6 +61,6 @@ public class Exercise extends BaseEntity {
 
     @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "details_id", nullable = false, unique = true)
-    private ExerciseDetails details;
+    private ExerciseDetails details = new ExerciseDetails();
 
 }

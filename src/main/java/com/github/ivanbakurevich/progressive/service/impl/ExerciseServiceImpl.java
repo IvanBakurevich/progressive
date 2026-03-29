@@ -6,7 +6,6 @@ import com.github.ivanbakurevich.progressive.entity.Exercise;
 import com.github.ivanbakurevich.progressive.exception.AlreadyExistsException;
 import com.github.ivanbakurevich.progressive.exception.EntityNotFoundException;
 import com.github.ivanbakurevich.progressive.mapper.ExerciseMapper;
-import com.github.ivanbakurevich.progressive.repository.EquipmentRepository;
 import com.github.ivanbakurevich.progressive.repository.ExerciseRepository;
 import com.github.ivanbakurevich.progressive.repository.specification.ExerciseSpecifications;
 import com.github.ivanbakurevich.progressive.service.EquipmentServiceInternal;
@@ -21,9 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashSet;
 import java.util.List;
-import java.util.Objects;
 import java.util.Set;
-import java.util.stream.Stream;
 
 @Service
 @Slf4j
@@ -38,8 +35,7 @@ public class ExerciseServiceImpl implements ExerciseService {
     @Transactional(readOnly = true)
     public Page<ExerciseShortDto> getAllExercisesPageable(Pageable pageable, ExerciseFilter filter) {
         log.info("Fetching exercises page with filter: {}, pagination: {}", filter, pageable);
-        Specification<Exercise> specification = buildSpecification(filter);
-
+        Specification<Exercise> specification = ExerciseSpecifications.fromFilter(filter);
         Page<ExerciseShortDto> result = exerciseRepository.findAll(specification, pageable)
                 .map(exerciseMapper::toDto);
         log.debug("Found {} exercises on the current page", result.getNumberOfElements());
@@ -99,22 +95,6 @@ public class ExerciseServiceImpl implements ExerciseService {
         Exercise saved = exerciseRepository.save(exercise);
         log.info("Successfully updated exercise with id: {}", id);
         return exerciseMapper.toFullDto(saved);
-    }
-
-    private Specification<Exercise> buildSpecification(ExerciseFilter filter) {
-        log.debug("Building dynamic specification for filter: {}", filter);
-        if (filter == null) {
-            return Specification.unrestricted();
-        }
-
-        return Stream.of(
-                        ExerciseSpecifications.hasExerciseType(filter.type()),
-                        ExerciseSpecifications.hasDifficultyLevel(filter.difficulty()),
-                        ExerciseSpecifications.nameLike(filter.name()),
-                        ExerciseSpecifications.hasAnyMuscleGroup(filter.muscleGroups())
-                )
-                .filter(Objects::nonNull)
-                .reduce(Specification.unrestricted(), Specification::and);
     }
 
     private void updateEquipmentLinks(Exercise exercise, Set<Long> equipmentIds) {

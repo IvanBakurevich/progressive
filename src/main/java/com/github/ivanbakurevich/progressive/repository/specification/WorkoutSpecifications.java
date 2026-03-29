@@ -1,5 +1,6 @@
 package com.github.ivanbakurevich.progressive.repository.specification;
 
+import com.github.ivanbakurevich.progressive.dto.WorkoutFilter;
 import com.github.ivanbakurevich.progressive.entity.Workout;
 import com.github.ivanbakurevich.progressive.entity.WorkoutItem;
 import com.github.ivanbakurevich.progressive.enums.DifficultyLevel;
@@ -13,10 +14,26 @@ import jakarta.persistence.criteria.Subquery;
 import lombok.experimental.UtilityClass;
 import org.springframework.data.jpa.domain.Specification;
 
+import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Stream;
 
 @UtilityClass
 public class WorkoutSpecifications {
+
+    public Specification<Workout> fromFilter(WorkoutFilter filter) {
+        return Stream.of(
+                        WorkoutSpecifications.nameLike(filter.name()),
+                        WorkoutSpecifications.hasAnyTypeIn(filter.types()),
+                        WorkoutSpecifications.hasAnyDifficultyIn(filter.difficulties()),
+                        WorkoutSpecifications.hasAnyStatusIn(filter.statuses()),
+                        WorkoutSpecifications.itemsCountInRange(filter.minItemsCount(), filter.maxItemsCount()),
+                        WorkoutSpecifications.hasOnlyAllowedEquipment(filter.equipmentIds()),
+                        WorkoutSpecifications.hasAllMuscleGroups(filter.muscleGroups())
+                )
+                .filter(Objects::nonNull)
+                .reduce(Specification.unrestricted(), Specification::and);
+    }
 
     public Specification<Workout> nameLike(String name) {
         return (root, query, criteriaBuilder) ->

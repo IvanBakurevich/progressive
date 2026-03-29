@@ -39,6 +39,6 @@ public class ExerciseDetails extends BaseEntity {
     private String videoUrl;
 
     @JdbcTypeCode(SqlTypes.JSON)
-    @Column(name = "default_parameters", columnDefinition = "jsonb")
+    @Column(name = "default_parameters")
     private Map<ParameterKey, Object> defaultParameters = new HashMap<>();
 }

@@ -1,5 +1,6 @@
 package com.github.ivanbakurevich.progressive.repository.specification;
 
+import com.github.ivanbakurevich.progressive.dto.ExerciseFilter;
 import com.github.ivanbakurevich.progressive.entity.Exercise;
 import com.github.ivanbakurevich.progressive.enums.DifficultyLevel;
 import com.github.ivanbakurevich.progressive.enums.ExerciseType;
@@ -7,12 +8,29 @@ import com.github.ivanbakurevich.progressive.enums.MuscleGroup;
 import lombok.experimental.UtilityClass;
 import org.springframework.data.jpa.domain.Specification;
 
+import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Stream;
 
 @UtilityClass
 public class ExerciseSpecifications {
 
     //TODO typesafe
+
+    public Specification<Exercise> fromFilter(ExerciseFilter filter) {
+        if (filter == null) {
+            return Specification.unrestricted();
+        }
+
+        return Stream.of(
+                        ExerciseSpecifications.hasExerciseType(filter.type()),
+                        ExerciseSpecifications.hasDifficultyLevel(filter.difficulty()),
+                        ExerciseSpecifications.nameLike(filter.name()),
+                        ExerciseSpecifications.hasAnyMuscleGroup(filter.muscleGroups())
+                )
+                .filter(Objects::nonNull)
+                .reduce(Specification.unrestricted(), Specification::and);
+    }
 
     public Specification<Exercise> hasExerciseType(ExerciseType type) {
         return (root, query, criteriaBuilder) ->

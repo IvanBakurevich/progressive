@@ -29,11 +29,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 @Service
 @Slf4j
@@ -49,8 +47,7 @@ public class WorkoutServiceImpl implements WorkoutService {
     @Transactional(readOnly = true)
     public Page<WorkoutShortDto> getAllWorkoutsPageable(Pageable pageable, WorkoutFilter filter) {
         log.info("Fetching workouts page with filter: {}, pagination: {}", filter, pageable);
-        Specification<Workout> specification = buildSpecification(filter);
-
+        Specification<Workout> specification = WorkoutSpecifications.fromFilter(filter);
         Page<WorkoutShortDto> result = workoutRepository.findAll(specification, pageable)
                 .map(workoutMapper::toDto);
         log.debug("Found {} workouts on the current page", result.getNumberOfElements());
@@ -131,21 +128,6 @@ public class WorkoutServiceImpl implements WorkoutService {
         }
         workoutRepository.deleteById(id);
         log.info("Successfully deleted workout with id: {}", id);
-    }
-
-    private Specification<Workout> buildSpecification(WorkoutFilter filter) {
-        log.debug("Building dynamic specification for filter: {}", filter);
-        return Stream.of(
-                        WorkoutSpecifications.nameLike(filter.name()),
-                        WorkoutSpecifications.hasAnyTypeIn(filter.types()),
-                        WorkoutSpecifications.hasAnyDifficultyIn(filter.difficulties()),
-                        WorkoutSpecifications.hasAnyStatusIn(filter.statuses()),
-                        WorkoutSpecifications.itemsCountInRange(filter.minItemsCount(), filter.maxItemsCount()),
-                        WorkoutSpecifications.hasOnlyAllowedEquipment(filter.equipmentIds()),
-                        WorkoutSpecifications.hasAllMuscleGroups(filter.muscleGroups())
-                )
-                .filter(Objects::nonNull)
-                .reduce(Specification.unrestricted(), Specification::and);
     }
 
     private void updateStatus(Long id, WorkoutStatus newStatus, String operation) {
