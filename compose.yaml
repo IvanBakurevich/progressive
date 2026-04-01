@@ -1,0 +1,80 @@
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0.0
+    command: start-dev
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USER}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://${DB_AUTH_HOST}:${DB_AUTH_PORT}/${DB_AUTH_NAME}
+      KC_DB_USERNAME: ${DB_AUTH_USER}
+      KC_DB_PASSWORD: ${DB_AUTH_PASSWORD}
+    depends_on:
+      db-auth:
+        condition: service_healthy
+    networks:
+      - progressive-net
+
+  db-auth:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${DB_AUTH_NAME}
+      POSTGRES_USER: ${DB_AUTH_USER}
+      POSTGRES_PASSWORD: ${DB_AUTH_PASSWORD}
+    volumes:
+      - ./docker-data/db-auth:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${DB_AUTH_USER} -d ${DB_AUTH_NAME}" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - progressive-net
+
+  core-service:
+    build:
+      context: .
+      dockerfile: progressive-core/Dockerfile
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      # Если в .env пусто, подставится db-core:5432/progressive_core
+      - POSTGRES_URL=jdbc:postgresql://${DB_CORE_HOST}:${DB_CORE_PORT}/${DB_CORE_NAME}
+      - POSTGRES_USERNAME=${DB_CORE_USER}
+      - POSTGRES_PASSWORD=${DB_CORE_PASSWORD}
+    depends_on:
+      db-core:
+        condition: service_healthy
+    networks:
+      - progressive-net
+
+  db-core:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${DB_CORE_NAME}
+      POSTGRES_USER: ${DB_CORE_USER}
+      POSTGRES_PASSWORD: ${DB_CORE_PASSWORD}
+    volumes:
+      - ./docker-data/db-core:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${DB_CORE_USER} -d ${DB_CORE_NAME}" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - progressive-net
+
+  gateway-service:
+    build:
+      context: .
+      dockerfile: progressive-gateway/Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    depends_on:
+      keycloak:
+        condition: service_started
+    networks:
+      - progressive-net
+
+networks:
+  progressive-net:
+    driver: bridge

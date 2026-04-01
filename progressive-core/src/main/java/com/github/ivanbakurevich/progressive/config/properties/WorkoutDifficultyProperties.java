@@ -15,6 +15,7 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 @Slf4j
 @Configuration
+//TODO change app -> progressive
 @ConfigurationProperties(prefix = "app.workout.difficulty")
 public class WorkoutDifficultyProperties {
 

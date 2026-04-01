@@ -1,7 +1,7 @@
 spring:
   application:
     name:
-      progressive
+      progressive-core
   datasource:
     url: ${POSTGRES_URL}
     username: ${POSTGRES_USERNAME}

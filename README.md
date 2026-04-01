@@ -20,3 +20,30 @@
 | Readiness | /actuator/health/readiness | Готовность принимать трафик; при ошибке трафик не направляется. |
 
 Базовый health: `/actuator/health`.
+
+## Подготовка (Environment)
+
+Перед запуском создайте файл `.env` на основе примера и заполните необходимые переменные:
+
+```bash
+cp .env.example .env
+```
+
+## Запуск проекта локально (Development)
+
+Запуск инфраструктуры и всех сервисов:
+```bash
+docker-compose -f compose.yaml -f compose.local.yaml up -d --build
+```
+
+Запуск только инфраструктуры (базы данных и keycloak):
+```bash
+docker-compose -f compose.yaml -f compose.local.yaml up -d db-auth db-core keycloak
+```
+
+## Запуск проекта локально (Prod)
+
+Запуск инфраструктуры и всех сервисов (эмуляция prod, доступ через gateway):
+```bash
+docker-compose -f compose.yaml -f compose.prod.yaml up -d --build
+```

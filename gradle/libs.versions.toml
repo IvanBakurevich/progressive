@@ -1,6 +1,7 @@
 [versions]
 springBoot = "4.0.3"
 springDependencyManagement = "1.1.7"
+springCloud = "2025.1.1"
 
 lombok = "1.18.42"
 mapstruct = "1.6.3"
@@ -40,6 +41,9 @@ testcontainers-junit-jupiter = { group = "org.testcontainers", name = "testconta
 testcontainers-postgresql = { group = "org.testcontainers", name = "testcontainers-postgresql" }
 instancio-junit = { group = "org.instancio", name = "instancio-junit", version.ref = "instancio" }
 h2 = { group = "com.h2database", name = "h2", version.ref = "h2" }
+
+# BOM
+spring-cloud-dependencies = { group = "org.springframework.cloud", name = "spring-cloud-dependencies", version.ref = "springCloud" }
 
 [plugins]
 spring-boot = { id = "org.springframework.boot", version.ref = "springBoot" }

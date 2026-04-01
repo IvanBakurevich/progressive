@@ -1,0 +1,10 @@
+server:
+  port: 8080
+
+# Переменные для внутренней сети Docker
+CORE_SERVICE_URL: http://core-service:8080
+KEYCLOAK_SERVER_URL: http://keycloak:8080
+
+logging:
+  level:
+    root: INFO

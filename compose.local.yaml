@@ -1,0 +1,16 @@
+services:
+  keycloak:
+    ports:
+      - "${KEYCLOAK_EXT_PORT:-8090}:8080"
+  db-auth:
+    ports:
+      - "${DB_AUTH_EXT_PORT:-5433}:5432"
+  core-service:
+    ports:
+      - "${CORE_EXT_PORT:-8081}:8080"
+  db-core:
+    ports:
+      - "${DB_CORE_EXT_PORT:-5432}:5432"
+  gateway-service:
+    ports:
+      - "${GATEWAY_EXT_PORT:-8080}:8080"
