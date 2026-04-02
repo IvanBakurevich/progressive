@@ -9,6 +9,13 @@ services:
       KC_DB_URL: jdbc:postgresql://${DB_AUTH_HOST}:${DB_AUTH_PORT}/${DB_AUTH_NAME}
       KC_DB_USERNAME: ${DB_AUTH_USER}
       KC_DB_PASSWORD: ${DB_AUTH_PASSWORD}
+      KC_HEALTH_ENABLED: "true"
+    healthcheck:
+      test: [ "CMD-SHELL", "exec 3<> /dev/tcp/127.0.0.1/9000 && echo -e 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 && cat <&3 | grep -q '200 OK'" ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
     depends_on:
       db-auth:
         condition: service_healthy
@@ -69,9 +76,10 @@ services:
       dockerfile: progressive-gateway/Dockerfile
     environment:
       SPRING_PROFILES_ACTIVE: docker
+      KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET}
     depends_on:
       keycloak:
-        condition: service_started
+        condition: service_healthy
     networks:
       - progressive-net
 

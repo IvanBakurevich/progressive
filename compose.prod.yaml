@@ -2,3 +2,6 @@ services:
   gateway-service:
     ports:
       - "${PROD_GATEWAY_PORT:-80}:8080"
+  keycloak:
+    ports:
+      - "${PROD_KEYCLOAK_PORT:-8090}:8080"

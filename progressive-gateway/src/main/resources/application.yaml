@@ -28,4 +28,7 @@ spring:
             authorization-grant-type: authorization_code
         provider:
           keycloak:
-            issuer-uri: ${KEYCLOAK_SERVER_URL}/realms/${KEYCLOAK_REALM:progressive-realm}
+            issuer-uri: ${KEYCLOAK_INTERNAL_URL}/realms/${KEYCLOAK_REALM:progressive-realm}
+            authorization-uri: ${KEYCLOAK_BROWSER_URL}/realms/${KEYCLOAK_REALM:progressive-realm}/protocol/openid-connect/auth
+            token-uri: ${KEYCLOAK_INTERNAL_URL}/realms/${KEYCLOAK_REALM:progressive-realm}/protocol/openid-connect/token
+            jwk-set-uri: ${KEYCLOAK_INTERNAL_URL}/realms/${KEYCLOAK_REALM:progressive-realm}/protocol/openid-connect/certs

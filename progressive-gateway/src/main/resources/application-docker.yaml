@@ -3,8 +3,18 @@ server:
 
 # Переменные для внутренней сети Docker
 CORE_SERVICE_URL: http://core-service:8080
-KEYCLOAK_SERVER_URL: http://keycloak:8080
+KEYCLOAK_BROWSER_URL: http://localhost:8090
+KEYCLOAK_INTERNAL_URL: http://keycloak:8080
+
+#logging:
+#  level:
+#    root: INFO
+#TODO  task: При запуске через compose gateway выдает ошибку. Кривое решение - issuer-uri через localhost:8090 и ходить наружку, а не по сети докера.
+# o.s.s.authentication.ProviderManager: Authentication failed with provider OidcAuthorizationCodeAuthenticationProvider
+#  since [invalid_id_token] An error occurred while attempting to decode the Jwt: The ID Token contains invalid claims:
+#    {iss=http://localhost:8090/realms/progressive-realm}
 
 logging:
   level:
-    root: INFO
+    org.springframework.security: DEBUG
+    org.springframework.web: DEBUG

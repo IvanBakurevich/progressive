@@ -2,9 +2,9 @@ server:
   port: 8080
 
 CORE_SERVICE_URL: http://localhost:8081
-KEYCLOAK_SERVER_URL: http://localhost:8090
-
+KEYCLOAK_BROWSER_URL: http://localhost:8090
+KEYCLOAK_INTERNAL_URL: http://localhost:8090
 logging:
   level:
-    org.springframework.cloud.gateway: TRACE
+    org.springframework.cloud.gateway: DEBUG
     org.springframework.security: DEBUG
