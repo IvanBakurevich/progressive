@@ -1,13 +1,12 @@
 spring:
   application:
     name: progressive-gateway
-
   cloud:
     gateway:
       server:
-        webmvc:
+        webflux:
           routes:
-            - id: core-service
+            - id: core-service-api-v1
               uri: ${CORE_SERVICE_URL}
               predicates:
                 - Path=/api/v1/**
@@ -32,3 +31,24 @@ spring:
             authorization-uri: ${KEYCLOAK_BROWSER_URL}/realms/${KEYCLOAK_REALM:progressive-realm}/protocol/openid-connect/auth
             token-uri: ${KEYCLOAK_INTERNAL_URL}/realms/${KEYCLOAK_REALM:progressive-realm}/protocol/openid-connect/token
             jwk-set-uri: ${KEYCLOAK_INTERNAL_URL}/realms/${KEYCLOAK_REALM:progressive-realm}/protocol/openid-connect/certs
+springdoc:
+  swagger-ui:
+    path: /docs
+    urls:
+      - name: Core Service
+        url: /proxy/docs/core-service
+    oauth:
+      client-id: ${KEYCLOAK_CLIENT_ID:progressive-client}
+      use-pkce-with-authorization-code-grant: true
+      realm: ${KEYCLOAK_REALM:progressive-realm}
+      scopes: ["openid"]
+  use-management-port: false
+  api-docs:
+    path: /api/documentation
+
+gateway:
+  documentation:
+    cache-ttl: ${GATEWAY_OPENAPI_CACHE_TTL:}
+    services:
+      core-service:
+        url: ${CORE_SERVICE_URL}

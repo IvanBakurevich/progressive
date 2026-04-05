@@ -1,4 +1,4 @@
-package com.github.ivanbakurevich.progressivegateway;
+package com.github.ivanbakurevich.progressive.gateway;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
