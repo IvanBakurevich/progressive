@@ -38,6 +38,7 @@ public class OpenApiAggregatorService {
                         .bodyToMono(String.class)
                         .map(this::applyCustomizers)
                         .cache(properties.getCacheTtl())
+                        .doOnError(e -> cache.remove(id))
         );
     }
 

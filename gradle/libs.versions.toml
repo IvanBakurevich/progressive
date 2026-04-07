@@ -10,6 +10,7 @@ postgresql = "42.7.3"
 springdoc = "3.0.2"
 instancio = "5.5.1"
 h2 = "2.2.224"
+swaggerParser = "2.1.39"
 
 [libraries]
 # Lombok
@@ -19,13 +20,18 @@ lombok = { group = "org.projectlombok", name = "lombok", version.ref = "lombok" 
 mapstruct = { group = "org.mapstruct", name = "mapstruct", version.ref = "mapstruct" }
 mapstruct-processor = { group = "org.mapstruct", name = "mapstruct-processor", version.ref = "mapstruct" }
 
-# Spring Starters
+# Spring Boot Starters
 spring-boot-starter-web = { group = "org.springframework.boot", name = "spring-boot-starter-web" }
 spring-boot-starter-validation = { group = "org.springframework.boot", name = "spring-boot-starter-validation" }
 spring-boot-starter-actuator = { group = "org.springframework.boot", name = "spring-boot-starter-actuator" }
 spring-boot-starter-data-jpa = { group = "org.springframework.boot", name = "spring-boot-starter-data-jpa" }
 spring-boot-starter-flyway = { group = "org.springframework.boot", name = "spring-boot-starter-flyway" }
 spring-boot-starter-oauth2-resource-server = { group = "org.springframework.boot", name = "spring-boot-starter-oauth2-resource-server" }
+spring-boot-starter-oauth2-client = { group = "org.springframework.boot", name = "spring-boot-starter-oauth2-client" }
+spring-boot-starter-security = { group = "org.springframework.boot", name = "spring-boot-starter-security" }
+
+# Spring Cloud Starters
+spring-cloud-starter-gateway-server-webflux = { group = "org.springframework.cloud", name = "spring-cloud-starter-gateway-server-webflux" }
 
 # DB & API
 flyway-database-postgresql = { group = "org.flywaydb", name = "flyway-database-postgresql", version.ref = "flyway" }
@@ -34,6 +40,9 @@ springdoc-openapi-starter-webmvc-ui = { group = "org.springdoc", name = "springd
 springdoc-openapi-starter-webflux-ui = { group = "org.springdoc", name = "springdoc-openapi-starter-webflux-ui", version.ref = "springdoc" }
 springdoc-openapi-starter-webmvc-api = { group = "org.springdoc", name = "springdoc-openapi-starter-webmvc-api", version.ref = "springdoc" }
 micrometer-prometheus = { group = "io.micrometer", name = "micrometer-registry-prometheus" }
+
+# Tools
+swagger-parser = { group = "io.swagger.parser.v3", name = "swagger-parser", version.ref = "swaggerParser" }
 
 # Testing
 spring-boot-starter-test = { group = "org.springframework.boot", name = "spring-boot-starter-test" }
