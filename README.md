@@ -38,7 +38,7 @@ docker-compose -f compose.yaml -f compose.local.yaml up -d --build
 
 Запуск только инфраструктуры (базы данных и keycloak):
 ```bash
-docker-compose -f compose.yaml -f compose.local.yaml up -d db-auth db-core keycloak
+docker-compose -f compose.yaml -f compose.local.yaml up -d db-auth db-core keycloak discovery-server
 ```
 
 ## Запуск проекта локально (Prod)

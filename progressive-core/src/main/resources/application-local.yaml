@@ -1,6 +1,7 @@
 POSTGRES_URL: jdbc:postgresql://localhost:5432/progressive
 POSTGRES_USERNAME: postgres
 POSTGRES_PASSWORD: postgres
+DISCOVERY_SERVER_URL: http://localhost:8761
 KEYCLOAK_URL: http://localhost:8090
 
 #DIFFICULTY_BEGINNER_WEIGHT:
@@ -10,6 +11,11 @@ KEYCLOAK_URL: http://localhost:8090
 #DIFFICULTY_ADVANCED_THRESHOLD:
 server:
   port: 8081
+eureka:
+  instance:
+    # Заставляет сервис регистрировать свой реальный IP,
+    # который будет доступен из Docker (IP в общей сети)
+    prefer-ip-address: true
 spring:
   jpa:
     show-sql: true

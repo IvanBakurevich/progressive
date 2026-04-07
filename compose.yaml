@@ -49,12 +49,13 @@ services:
       dockerfile: progressive-core/Dockerfile
     environment:
       - SPRING_PROFILES_ACTIVE=docker
-      # Если в .env пусто, подставится db-core:5432/progressive_core
       - POSTGRES_URL=jdbc:postgresql://${DB_CORE_HOST}:${DB_CORE_PORT}/${DB_CORE_NAME}
       - POSTGRES_USERNAME=${DB_CORE_USER}
       - POSTGRES_PASSWORD=${DB_CORE_PASSWORD}
     depends_on:
       db-core:
+        condition: service_healthy
+      discovery-server:
         condition: service_healthy
     networks:
       - progressive-net
@@ -85,6 +86,23 @@ services:
     depends_on:
       keycloak:
         condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+    networks:
+      - progressive-net
+
+  discovery-server:
+    build:
+      context: .
+      dockerfile: progressive-discovery/Dockerfile
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    healthcheck:
+      test: [ "CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8761/actuator/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
     networks:
       - progressive-net
 

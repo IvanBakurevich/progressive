@@ -31,6 +31,26 @@ spring:
             authorization-uri: ${KEYCLOAK_BROWSER_URL}/realms/${KEYCLOAK_REALM:progressive-realm}/protocol/openid-connect/auth
             token-uri: ${KEYCLOAK_INTERNAL_URL}/realms/${KEYCLOAK_REALM:progressive-realm}/protocol/openid-connect/token
             jwk-set-uri: ${KEYCLOAK_INTERNAL_URL}/realms/${KEYCLOAK_REALM:progressive-realm}/protocol/openid-connect/certs
+management:
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+  endpoints:
+    enabled-by-default: true
+    web:
+      exposure:
+        include: info, health, metrics, prometheus
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: ${DISCOVERY_SERVER_URL}/eureka/
+
 springdoc:
   swagger-ui:
     path: /docs

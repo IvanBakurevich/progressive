@@ -1,10 +1,23 @@
 server:
   port: 8080
 
+DISCOVERY_SERVER_URL: http://localhost:8761
 CORE_SERVICE_URL: http://localhost:8081
 KEYCLOAK_BROWSER_URL: http://localhost:8090
 KEYCLOAK_INTERNAL_URL: http://localhost:8090
+eureka:
+  instance:
+    # Заставляет сервис регистрировать свой реальный IP,
+    # который будет доступен из Docker (IP в общей сети)
+    prefer-ip-address: true
+
 logging:
   level:
     org.springframework.cloud.gateway: DEBUG
     org.springframework.security: DEBUG
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"

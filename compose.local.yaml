@@ -14,3 +14,6 @@ services:
   gateway-service:
     ports:
       - "${GATEWAY_EXT_PORT:-8080}:8080"
+  discovery-server:
+    ports:
+      - "${DISCOVERY_EXT_PORT:-8761}:8761"
