@@ -38,6 +38,7 @@ public class OpenApiConfig {
     private SecurityScheme createOAuthScheme() {
         OAuthFlows flows = createOAuthFlows();
         return new SecurityScheme().type(SecurityScheme.Type.OAUTH2)
+                .description("Keycloak OpenID Connect")
                 .flows(flows);
     }
 

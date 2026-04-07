@@ -8,12 +8,14 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @Tag(name = "Equipments", description = "Управление каталогом оборудования")
 @RequestMapping("api/v1/equipments")
+@PreAuthorize("isAuthenticated() and @auth.isAnyRole(#root)")
 public interface EquipmentController {
 
     @Operation(summary = "Получить список всего оборудования")

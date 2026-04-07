@@ -9,10 +9,12 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @Tag(name = "Exercises", description = "Управление упражнениями и их деталями")
 @RequestMapping("/api/v1/exercises")
+@PreAuthorize("isAuthenticated() and @auth.isAnyRole(#root)")
 public interface ExerciseController {
 
     @Operation(summary = "Получить список упражнений с пагинацией и фильтрами")

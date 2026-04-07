@@ -1,6 +1,7 @@
 POSTGRES_URL: jdbc:postgresql://localhost:5432/progressive
 POSTGRES_USERNAME: postgres
 POSTGRES_PASSWORD: postgres
+KEYCLOAK_URL: http://localhost:8090
 
 #DIFFICULTY_BEGINNER_WEIGHT:
 #DIFFICULTY_INTERMEDIATE_WEIGHT:
