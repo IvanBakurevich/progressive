@@ -7,7 +7,7 @@ spring:
         webflux:
           routes:
             - id: core-service-api-v1
-              uri: ${CORE_SERVICE_URL}
+              uri: lb://progressive-core
               predicates:
                 - Path=/api/v1/**
               filters:
