@@ -43,6 +43,9 @@ eureka:
   client:
     serviceUrl:
       defaultZone: ${DISCOVERY_SERVER_URL}/eureka/
+  instance:
+    metadata-map:
+      expose-public-swagger: true
 
 springdoc:
   use-management-port: false
