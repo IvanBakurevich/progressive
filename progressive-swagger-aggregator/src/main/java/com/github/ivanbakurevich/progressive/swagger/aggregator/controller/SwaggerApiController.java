@@ -1,6 +1,6 @@
 package com.github.ivanbakurevich.progressive.swagger.aggregator.controller;
 
-import com.github.ivanbakurevich.progressive.swagger.aggregator.service.OpenApiAggregatorService;
+import com.github.ivanbakurevich.progressive.swagger.aggregator.service.OpenApiProviderService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -12,11 +12,11 @@ import reactor.core.publisher.Mono;
 @RequestMapping("/proxy/docs")
 @RequiredArgsConstructor
 public class SwaggerApiController {
-    private final OpenApiAggregatorService aggregatorService;
+    private final OpenApiProviderService aggregatorService;
 
     @GetMapping("/{serviceId}")
     public Mono<String> getServiceDocs(@PathVariable String serviceId) {
-        return aggregatorService.fetchAndProcess(serviceId);
+        return aggregatorService.loadOpenApi(serviceId, true);
     }
 
     //TODO а нужно ли?

@@ -29,7 +29,7 @@ public class SwaggerRegistrySynchronizer {
     private final DiscoveryClient discoveryClient;
     private final SwaggerUiConfigProperties swaggerUiProperties;
     private final OpenApiStorageService storageService;
-    private final OpenApiAggregatorService aggregatorService;
+    private final OpenApiProviderService aggregatorService;
     private final DiscoveryProperties discoveryProperties;
 
     @EventListener(ApplicationReadyEvent.class)
@@ -72,7 +72,7 @@ public class SwaggerRegistrySynchronizer {
         allVisibleServices.forEach(serviceId -> {
             updateSwaggerUiList(serviceId);
             if (fetchOpenApi) {
-                aggregatorService.fetchAndProcess(serviceId)
+                aggregatorService.loadOpenApi(serviceId, false)
                         .doOnSuccess(json -> log.debug("Fetch OpenAPI successful for service: {}", serviceId))
                         .doOnError(e -> log.warn("Fetch OpenAPI failed for service: {}", serviceId))
                         .subscribe();

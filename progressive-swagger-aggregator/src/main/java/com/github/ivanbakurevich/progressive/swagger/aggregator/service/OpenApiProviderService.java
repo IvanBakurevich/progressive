@@ -22,7 +22,7 @@ import java.util.List;
 
 @Slf4j
 @Service
-public class OpenApiAggregatorService {
+public class OpenApiProviderService {
 
     private final WebClient webClient;
     private final OpenApiStorageService openApiStorageService;
@@ -31,11 +31,11 @@ public class OpenApiAggregatorService {
     private final List<OpenApiCustomizer> openApiCustomizers;
     private final List<OpenApiDynamicCustomizer> openApiDynamicCustomizers;
 
-    public OpenApiAggregatorService(@LoadBalanced WebClient.Builder webClientBuilder,
-                                    OpenApiStorageService openApiStorageService,
-                                    SourceProperties sourceProperties,
-                                    List<OpenApiCustomizer> openApiCustomizers,
-                                    List<OpenApiDynamicCustomizer> openApiDynamicCustomizers) {
+    public OpenApiProviderService(@LoadBalanced WebClient.Builder webClientBuilder,
+                                  OpenApiStorageService openApiStorageService,
+                                  SourceProperties sourceProperties,
+                                  List<OpenApiCustomizer> openApiCustomizers,
+                                  List<OpenApiDynamicCustomizer> openApiDynamicCustomizers) {
         this.webClient = webClientBuilder.build();
         this.openApiStorageService = openApiStorageService;
         this.sourceProperties = sourceProperties;
@@ -43,7 +43,7 @@ public class OpenApiAggregatorService {
         this.openApiDynamicCustomizers = openApiDynamicCustomizers;
     }
 
-    public Mono<String> fetchAndProcess(String serviceId) {//todo применяет кастомайзеры, dry run??
+    public Mono<String> loadOpenApi(String serviceId, boolean applyCustomizers) {
         return webClient
                 .get()
                 .uri(uriBuilder -> uriBuilder
@@ -52,8 +52,8 @@ public class OpenApiAggregatorService {
                         .path(sourceProperties.getOpenApiBasePath())
                         .build())
                 .headers(headers -> addCachingHeaders(headers, serviceId))
-                .exchangeToMono(response -> handleResponse(response, serviceId))
-                .onErrorResume(e -> serveFromFallback(e, serviceId));
+                .exchangeToMono(response -> handleResponse(response, serviceId, applyCustomizers))
+                .onErrorResume(e -> serveFromFallback(e, serviceId, applyCustomizers));
     }
 
     private void addCachingHeaders(org.springframework.http.HttpHeaders headers, String serviceId) {
@@ -63,25 +63,25 @@ public class OpenApiAggregatorService {
                 .ifPresent(headers::setIfNoneMatch);
     }
 
-    private Mono<String> handleResponse(ClientResponse response, String serviceId) {
+    private Mono<String> handleResponse(ClientResponse response, String serviceId, boolean applyCustomizers) {
         String instanceId = extractInstanceId(response);
 
         if (response.statusCode().equals(HttpStatus.NOT_MODIFIED)) {
             return Mono.justOrEmpty(openApiStorageService.updateAfterSync(serviceId, instanceId))
-                    .map(data -> processJson(data, true))
+                    .map(data -> applyCustomizersIfRequired(data, true, applyCustomizers))
                     .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND)));
         }
 
         String newETag = response.headers().asHttpHeaders().getETag();
         return response.bodyToMono(String.class)
                 .map(json -> openApiStorageService.put(serviceId, json, instanceId, newETag))
-                .map(data -> processJson(data, true));
+                .map(data -> applyCustomizersIfRequired(data, true, applyCustomizers));
     }
 
-    private Mono<String> serveFromFallback(Throwable e, String serviceId) {
+    private Mono<String> serveFromFallback(Throwable e, String serviceId, boolean applyCustomizers) {
         log.warn("Failed to fetch documentation for service: {}. Error: {}. Using cache...", serviceId, e.getMessage());
         return Mono.justOrEmpty(openApiStorageService.get(serviceId))
-                .map(data -> processJson(data, false))
+                .map(data -> applyCustomizersIfRequired(data, false, applyCustomizers))
                 .switchIfEmpty(Mono.error(new ResponseStatusException(
                         HttpStatus.SERVICE_UNAVAILABLE, "Service down and no cache found")));
     }
@@ -91,7 +91,15 @@ public class OpenApiAggregatorService {
         return uri.getHost() + ":" + uri.getPort();
     }
 
-    private String processJson(OpenApiData openApiData, boolean isLive) {
+    private String applyCustomizersIfRequired(OpenApiData openApiData, boolean isLive, boolean applyCustomizers) {
+        if (!applyCustomizers) {
+            log.debug("Skip applying customizers and return raw OpenAPI for service: {}", openApiData.instanceId());
+            return openApiData.openApiRawJson();
+        }
+        return applyCustomizers(openApiData, isLive);
+    }
+
+    private String applyCustomizers(OpenApiData openApiData, boolean isLive) {
         var result = new OpenAPIParser().readContents(openApiData.openApiRawJson(), null, null);
         OpenAPI openApi = result.getOpenAPI();
 
@@ -102,6 +110,7 @@ public class OpenApiAggregatorService {
 
         openApiCustomizers.forEach(customizer -> customizer.customise(openApi));
         openApiDynamicCustomizers.forEach(customizer -> customizer.customise(openApi, openApiData, isLive));
+        log.debug("Applied customizers on OpenAPI for service: {}", openApiData.instanceId());
         return Json.pretty(openApi);
     }
 }
