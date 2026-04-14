@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: progressive-swagger-aggregator
+
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: ${DISCOVERY_SERVER_URL}/eureka/
+
+springdoc:
+  swagger-ui:
+    path: /docs
+    oauth:
+      client-id: ${KEYCLOAK_CLIENT_ID:progressive-client}
+      use-pkce-with-authorization-code-grant: true
+      realm: ${KEYCLOAK_REALM:progressive-realm}
+      scopes: ["openid"]
+    disable-swagger-default-url: true
+  use-management-port: false
+
+  api-docs:
+    path: /api/documentation
+  packages-to-exclude: com.github.ivanbakurevich.swagger.aggregator
+  paths-to-exclude: /**
+
+progressive:
+  swagger-aggregator:
+    oauth:
+      authorization-url: ${KEYCLOAK_URL}/realms/${KEYCLOAK_REALM:progressive-realm}/protocol/openid-connect/auth
+      token-url: ${KEYCLOAK_URL}/realms/${KEYCLOAK_REALM:progressive-realm}/protocol/openid-connect/token
+      scopes:
+        openid: "Standard OpenID Scope"
+
+logging:
+  level:
+    com.github.ivanbakurevich.progressive.swagger.aggregator: INFO

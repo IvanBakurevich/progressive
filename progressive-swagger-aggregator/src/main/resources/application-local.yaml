@@ -1,0 +1,13 @@
+DISCOVERY_SERVER_URL: http://localhost:8761
+KEYCLOAK_URL: http://localhost:8090
+server:
+  port: 8082
+
+logging:
+  level:
+    com.github.ivanbakurevich.progressive.swagger.aggregator: DEBUG
+
+progressive:
+  swagger-aggregator:
+    discovery:
+      update-delay-seconds: 60

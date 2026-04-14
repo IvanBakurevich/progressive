@@ -1,0 +1,4 @@
+DISCOVERY_SERVER_URL: http://discovery-server:8761
+KEYCLOAK_URL: http://localhost:8090
+server:
+  port: 8082
