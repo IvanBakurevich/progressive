@@ -26,6 +26,7 @@ public class OpenApiProviderService {
 
     private final WebClient webClient;
     private final OpenApiStorageService openApiStorageService;
+    private final DiscoveryService discoveryService;
     private final SourceProperties sourceProperties;
 
     private final List<OpenApiCustomizer> openApiCustomizers;
@@ -33,17 +34,28 @@ public class OpenApiProviderService {
 
     public OpenApiProviderService(@LoadBalanced WebClient.Builder webClientBuilder,
                                   OpenApiStorageService openApiStorageService,
+                                  DiscoveryService discoveryService,
                                   SourceProperties sourceProperties,
                                   List<OpenApiCustomizer> openApiCustomizers,
                                   List<OpenApiDynamicCustomizer> openApiDynamicCustomizers) {
         this.webClient = webClientBuilder.build();
         this.openApiStorageService = openApiStorageService;
+        this.discoveryService = discoveryService;
         this.sourceProperties = sourceProperties;
         this.openApiCustomizers = openApiCustomizers;
         this.openApiDynamicCustomizers = openApiDynamicCustomizers;
     }
 
     public Mono<String> loadOpenApi(String serviceId, boolean applyCustomizers) {
+        if (!discoveryService.hasAtLeastOneAliveInstance(serviceId)) {
+            log.warn("Fast fallback for service {}: no active instances in discovery", serviceId);
+            return serveFromFallback(
+                    new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "No active instances"),
+                    serviceId,
+                    applyCustomizers
+            );
+        }
+
         return webClient
                 .get()
                 .uri(uriBuilder -> uriBuilder

@@ -9,5 +9,5 @@ logging:
 
 progressive:
   swagger-aggregator:
-    discovery:
-      update-delay-seconds: 60
+    coordination:
+      sync-interval-seconds: 60

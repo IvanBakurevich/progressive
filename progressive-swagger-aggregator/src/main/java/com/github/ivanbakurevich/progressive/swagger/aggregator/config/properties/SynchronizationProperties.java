@@ -14,17 +14,17 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 @Component
 @Slf4j
-@ConfigurationProperties(prefix = "progressive.swagger-aggregator.discovery")
-public class DiscoveryProperties {
+@ConfigurationProperties(prefix = "progressive.swagger-aggregator.coordination")
+public class SynchronizationProperties {
 
     @Positive
-    private Long updateDelaySeconds = 3600L;
+    private Long syncIntervalSeconds = 3600L;
     private boolean fetchOpenapiOnStartup = true;
     private boolean fetchOpenapiOnRefresh = true;
 
     @PostConstruct
     public void logConfig() {
-        log.info("Discovery properties loaded: updateDelaySeconds={}, fetchOpenapiOnStartup={}, fetchOpenapiOnRefresh={}",
-                updateDelaySeconds, fetchOpenapiOnStartup, fetchOpenapiOnRefresh);
+        log.info("Coordination properties loaded: syncIntervalSeconds={}, fetchOpenapiOnStartup={}, fetchOpenapiOnRefresh={}",
+                syncIntervalSeconds, fetchOpenapiOnStartup, fetchOpenapiOnRefresh);
     }
 }
