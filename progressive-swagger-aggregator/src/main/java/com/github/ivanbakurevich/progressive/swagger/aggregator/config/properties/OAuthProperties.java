@@ -15,7 +15,7 @@ import java.util.Map;
 @Validated
 @Component
 @ConfigurationProperties(prefix = "progressive.swagger-aggregator.oauth")
-public class OauthProperties {
+public class OAuthProperties {
     @NotEmpty(message = "Authorization URL must not be empty")
     private String authorizationUrl;
 

@@ -24,7 +24,7 @@ public class SwaggerRegistryCoordinationService {
 
     private final SynchronizationProperties synchronizationProperties;
     private final SwaggerUiConfigProperties swaggerUiProperties;
-    private final OpenApiStorageService storageService;
+    private final OpenApiCacheService storageService;
     private final OpenApiProviderService openApiProviderService;
     private final DiscoveryService discoveryService;
 

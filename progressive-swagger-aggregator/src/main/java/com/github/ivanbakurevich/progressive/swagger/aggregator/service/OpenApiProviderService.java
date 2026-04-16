@@ -25,7 +25,7 @@ import java.util.List;
 public class OpenApiProviderService {
 
     private final WebClient webClient;
-    private final OpenApiStorageService openApiStorageService;
+    private final OpenApiCacheService openApiCacheService;
     private final DiscoveryService discoveryService;
     private final SourceProperties sourceProperties;
 
@@ -33,13 +33,13 @@ public class OpenApiProviderService {
     private final List<OpenApiDynamicCustomizer> openApiDynamicCustomizers;
 
     public OpenApiProviderService(@LoadBalanced WebClient.Builder webClientBuilder,
-                                  OpenApiStorageService openApiStorageService,
+                                  OpenApiCacheService openApiCacheService,
                                   DiscoveryService discoveryService,
                                   SourceProperties sourceProperties,
                                   List<OpenApiCustomizer> openApiCustomizers,
                                   List<OpenApiDynamicCustomizer> openApiDynamicCustomizers) {
         this.webClient = webClientBuilder.build();
-        this.openApiStorageService = openApiStorageService;
+        this.openApiCacheService = openApiCacheService;
         this.discoveryService = discoveryService;
         this.sourceProperties = sourceProperties;
         this.openApiCustomizers = openApiCustomizers;
@@ -47,7 +47,7 @@ public class OpenApiProviderService {
     }
 
     public Mono<String> loadOpenApi(String serviceId, boolean applyCustomizers) {
-        if (!discoveryService.hasAtLeastOneAliveInstance(serviceId)) {
+        if (!discoveryService.hasAliveInstance(serviceId)) {
             log.warn("Fast fallback for service {}: no active instances in discovery", serviceId);
             return serveFromFallback(
                     new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "No active instances"),
@@ -69,7 +69,7 @@ public class OpenApiProviderService {
     }
 
     private void addCachingHeaders(org.springframework.http.HttpHeaders headers, String serviceId) {
-        openApiStorageService.get(serviceId)
+        openApiCacheService.get(serviceId)
                 .map(OpenApiData::eTag)
                 .filter(StringUtils::isNotEmpty)
                 .ifPresent(headers::setIfNoneMatch);
@@ -79,20 +79,20 @@ public class OpenApiProviderService {
         String instanceId = extractInstanceId(response);
 
         if (response.statusCode().equals(HttpStatus.NOT_MODIFIED)) {
-            return Mono.justOrEmpty(openApiStorageService.updateAfterSync(serviceId, instanceId))
+            return Mono.justOrEmpty(openApiCacheService.updateAfterSync(serviceId, instanceId))
                     .map(data -> applyCustomizersIfRequired(data, true, applyCustomizers))
                     .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND)));
         }
 
         String newETag = response.headers().asHttpHeaders().getETag();
         return response.bodyToMono(String.class)
-                .map(json -> openApiStorageService.put(serviceId, json, instanceId, newETag))
+                .map(json -> openApiCacheService.put(serviceId, json, instanceId, newETag))
                 .map(data -> applyCustomizersIfRequired(data, true, applyCustomizers));
     }
 
     private Mono<String> serveFromFallback(Throwable e, String serviceId, boolean applyCustomizers) {
         log.warn("Failed to fetch documentation for service: {}. Error: {}. Using cache...", serviceId, e.getMessage());
-        return Mono.justOrEmpty(openApiStorageService.get(serviceId))
+        return Mono.justOrEmpty(openApiCacheService.get(serviceId))
                 .map(data -> applyCustomizersIfRequired(data, false, applyCustomizers))
                 .switchIfEmpty(Mono.error(new ResponseStatusException(
                         HttpStatus.SERVICE_UNAVAILABLE, "Service down and no cache found")));

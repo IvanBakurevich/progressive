@@ -1,6 +1,6 @@
 package com.github.ivanbakurevich.progressive.swagger.aggregator.customizer;
 
-import com.github.ivanbakurevich.progressive.swagger.aggregator.config.properties.OauthProperties;
+import com.github.ivanbakurevich.progressive.swagger.aggregator.config.properties.OAuthProperties;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.security.*;
@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 public class OAuthOpenApiCustomizer implements OpenApiCustomizer {
 
     private static final String OAUTH_SCHEME_NAME = "spring_oauth";
-    private final OauthProperties oauthProperties;
+    private final OAuthProperties oauthProperties;
 
     @Override
     public void customise(OpenAPI openApi) {

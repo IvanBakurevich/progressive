@@ -12,6 +12,10 @@ spring:
                 - Path=/api/v1/**
               filters:
                 - TokenRelay
+            - id: openapi-aggregator
+              uri: lb://progressive-swagger-aggregator
+              predicates:
+                - Path=/docs, /swagger-ui/**, /api/documentation/**, /proxy/docs/**
 
   security:
     oauth2:
@@ -50,25 +54,3 @@ eureka:
   client:
     serviceUrl:
       defaultZone: ${DISCOVERY_SERVER_URL}/eureka/
-
-springdoc:
-  swagger-ui:
-    path: /docs
-    urls:
-      - name: Core Service
-        url: /proxy/docs/core-service
-    oauth:
-      client-id: ${KEYCLOAK_CLIENT_ID:progressive-client}
-      use-pkce-with-authorization-code-grant: true
-      realm: ${KEYCLOAK_REALM:progressive-realm}
-      scopes: ["openid"]
-  use-management-port: false
-  api-docs:
-    path: /api/documentation
-
-gateway:
-  documentation:
-    cache-ttl: ${GATEWAY_OPENAPI_CACHE_TTL:}
-    services:
-      core-service:
-        url: ${CORE_SERVICE_URL}

@@ -16,9 +16,7 @@ public class SecurityConfig {
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .authorizeExchange(exchanges -> exchanges
                         .pathMatchers("/actuator/**").permitAll()
-                        .pathMatchers("/docs", "/swagger-ui/**", "/api/documentation/**").permitAll()
-                        // вызов через proxy для добавления oauth2 в openApi внутренних сервисов
-                        .pathMatchers("/proxy/docs/**").permitAll()
+                        .pathMatchers("/docs", "/swagger-ui/**", "/api/documentation/**", "/proxy/docs/**").permitAll()
                         .anyExchange().authenticated()
                 )
                 .oauth2Login(org.springframework.security.config.Customizer.withDefaults())

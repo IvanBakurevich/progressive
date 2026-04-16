@@ -2,7 +2,6 @@ server:
   port: 8080
 
 # Переменные для внутренней сети Docker
-CORE_SERVICE_URL: http://core-service:8080
 DISCOVERY_SERVER_URL: http://discovery-server:8761
 KEYCLOAK_BROWSER_URL: http://localhost:8090
 KEYCLOAK_INTERNAL_URL: http://keycloak:8080
@@ -17,5 +16,6 @@ KEYCLOAK_INTERNAL_URL: http://keycloak:8080
 
 logging:
   level:
+    com.github.ivanbakurevich.progressive.gateway: INFO
     org.springframework.security: DEBUG
     org.springframework.web: DEBUG

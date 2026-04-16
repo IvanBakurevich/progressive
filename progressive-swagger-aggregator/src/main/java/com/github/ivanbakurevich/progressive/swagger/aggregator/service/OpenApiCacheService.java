@@ -10,7 +10,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Service
-public class OpenApiStorageService {
+public class OpenApiCacheService {
 
     // TODO in memory -> redis
     private final Map<String, OpenApiData> storageCache = new ConcurrentHashMap<>();

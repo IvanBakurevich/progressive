@@ -18,11 +18,11 @@ public class DiscoveryService {
 
     public Set<String> getPublicServiceIds() {
         return discoveryClient.getServices().stream()
-                .filter(this::isExposePublicSwagger)
+                .filter(this::isPublicSwaggerExposed)
                 .collect(Collectors.toSet());
     }
 
-    public boolean isExposePublicSwagger(String serviceId) {
+    public boolean isPublicSwaggerExposed(String serviceId) {
         return discoveryClient.getInstances(serviceId).stream()
                 .map(ServiceInstance::getMetadata)
                 .filter(Objects::nonNull)
@@ -30,7 +30,7 @@ public class DiscoveryService {
                 .anyMatch(Boolean::parseBoolean);
     }
 
-    public boolean hasAtLeastOneAliveInstance(String serviceId) {
+    public boolean hasAliveInstance(String serviceId) {
         return !discoveryClient.getInstances(serviceId).isEmpty();
     }
 }
