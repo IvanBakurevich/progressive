@@ -14,6 +14,9 @@ services:
   gateway-service:
     ports:
       - "${GATEWAY_EXT_PORT:-8080}:8080"
+  swagger-aggregator-service:
+    ports:
+      - "${SWAGGER_AGGREGATOR_EXT_PORT:-8082}:8082"
   discovery-server:
     ports:
       - "${DISCOVERY_EXT_PORT:-8761}:8761"

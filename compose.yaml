@@ -91,6 +91,21 @@ services:
     networks:
       - progressive-net
 
+  swagger-aggregator-service:
+    build:
+      context: .
+      dockerfile: progressive-swagger-aggregator/Dockerfile
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    depends_on:
+#todo redis
+#      redis:
+#        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+    networks:
+      - progressive-net
+
   discovery-server:
     build:
       context: .
