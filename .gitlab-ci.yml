@@ -35,3 +35,4 @@ deploy:
   only:
     - master
   when: manual
+#  todo исправить пайплайн в учетом модулей

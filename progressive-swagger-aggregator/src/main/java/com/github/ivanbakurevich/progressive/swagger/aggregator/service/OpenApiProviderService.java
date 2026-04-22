@@ -11,6 +11,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.cloud.client.loadbalancer.LoadBalanced;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.ClientResponse;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -55,7 +56,15 @@ public class OpenApiProviderService {
                     applyCustomizers
             );
         }
+        return openApiCacheService.get(serviceId)
+                .doOnNext(data -> log.debug("Cache hit for service: {}, ETag: {}", serviceId, data.eTag()))
+                .map(OpenApiData::eTag)
+                .filter(StringUtils::isNotEmpty)
+                .flatMap(eTag -> executeRequest(serviceId, applyCustomizers, eTag))
+                .switchIfEmpty(Mono.defer(() -> executeRequest(serviceId, applyCustomizers, null)));
+    }
 
+    private Mono<String> executeRequest(String serviceId, boolean applyCustomizers, String eTag) {
         return webClient
                 .get()
                 .uri(uriBuilder -> uriBuilder
@@ -63,36 +72,38 @@ public class OpenApiProviderService {
                         .host(serviceId)
                         .path(sourceProperties.getOpenApiBasePath())
                         .build())
-                .headers(headers -> addCachingHeaders(headers, serviceId))
+                .headers(headers -> addCachingHeaders(headers, eTag))
                 .exchangeToMono(response -> handleResponse(response, serviceId, applyCustomizers))
                 .onErrorResume(e -> serveFromFallback(e, serviceId, applyCustomizers));
     }
 
-    private void addCachingHeaders(org.springframework.http.HttpHeaders headers, String serviceId) {
-        openApiCacheService.get(serviceId)
-                .map(OpenApiData::eTag)
-                .filter(StringUtils::isNotEmpty)
-                .ifPresent(headers::setIfNoneMatch);
+    private void addCachingHeaders(org.springframework.http.HttpHeaders headers, String eTag) {
+        if (StringUtils.isNotEmpty(eTag)) {
+            headers.setIfNoneMatch(eTag);
+        }
     }
 
     private Mono<String> handleResponse(ClientResponse response, String serviceId, boolean applyCustomizers) {
         String instanceId = extractInstanceId(response);
+        HttpStatusCode status =  response.statusCode();
 
-        if (response.statusCode().equals(HttpStatus.NOT_MODIFIED)) {
-            return Mono.justOrEmpty(openApiCacheService.updateAfterSync(serviceId, instanceId))
+        if (status.equals(HttpStatus.NOT_MODIFIED)) {
+            log.info("Status 304 (Not Modified) for service: {}. Updating timestamp in cache.", serviceId);
+            return openApiCacheService.updateAfterSync(serviceId, instanceId)
                     .map(data -> applyCustomizersIfRequired(data, true, applyCustomizers))
                     .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND)));
         }
 
+        log.info("Status {} for service: {}. Updating full cache entry.", status.value(), serviceId);
         String newETag = response.headers().asHttpHeaders().getETag();
         return response.bodyToMono(String.class)
-                .map(json -> openApiCacheService.put(serviceId, json, instanceId, newETag))
+                .flatMap(json -> openApiCacheService.put(serviceId, json, instanceId, newETag))
                 .map(data -> applyCustomizersIfRequired(data, true, applyCustomizers));
     }
 
     private Mono<String> serveFromFallback(Throwable e, String serviceId, boolean applyCustomizers) {
         log.warn("Failed to fetch documentation for service: {}. Error: {}. Using cache...", serviceId, e.getMessage());
-        return Mono.justOrEmpty(openApiCacheService.get(serviceId))
+        return openApiCacheService.get(serviceId)
                 .map(data -> applyCustomizersIfRequired(data, false, applyCustomizers))
                 .switchIfEmpty(Mono.error(new ResponseStatusException(
                         HttpStatus.SERVICE_UNAVAILABLE, "Service down and no cache found")));

@@ -17,6 +17,16 @@ services:
   swagger-aggregator-service:
     ports:
       - "${SWAGGER_AGGREGATOR_EXT_PORT:-8082}:8082"
+  swagger-aggregator-redis:
+    ports:
+      - "${SWAGGER_AGGREGATOR_REDIS_EXT_PORT:-6379}:6379"
   discovery-server:
     ports:
       - "${DISCOVERY_EXT_PORT:-8761}:8761"
+
+  redis-insight:
+    image: redis/redisinsight:latest
+    ports:
+      - "${REDIS_INSIGHT_EXT_PORT:-5540}:5540"
+    networks:
+      - progressive-net

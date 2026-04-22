@@ -9,6 +9,8 @@ import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
@@ -24,7 +26,7 @@ public class SwaggerRegistryCoordinationService {
 
     private final SynchronizationProperties synchronizationProperties;
     private final SwaggerUiConfigProperties swaggerUiProperties;
-    private final OpenApiCacheService storageService;
+    private final OpenApiCacheService openApiCacheService;
     private final OpenApiProviderService openApiProviderService;
     private final DiscoveryService discoveryService;
 
@@ -50,7 +52,14 @@ public class SwaggerRegistryCoordinationService {
         }
         Set<String> discoveryServices = discoveryService.getPublicServiceIds();
         log.debug("Discovery found {} services with exposed OpenAPI: {}", discoveryServices.size(), discoveryServices);
-        Set<String> cachedServices = storageService.getAllServiceIds();
+        Set<String> cachedServices = openApiCacheService.getAllServiceIds()
+                .collect(Collectors.toSet())
+                .timeout(Duration.ofSeconds(3))
+                .onErrorReturn(Collections.emptySet())
+                .block();
+        if (cachedServices == null) {
+            cachedServices = Collections.emptySet();
+        }
         log.debug("Cache contains {} services: {}", cachedServices.size(), cachedServices);
 
         Set<String> allVisibleServices = Stream.concat(

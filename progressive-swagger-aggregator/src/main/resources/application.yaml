@@ -1,6 +1,10 @@
 spring:
   application:
     name: progressive-swagger-aggregator
+  data:
+    redis:
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT}
 
 eureka:
   client:

@@ -97,12 +97,23 @@ services:
       dockerfile: progressive-swagger-aggregator/Dockerfile
     environment:
       - SPRING_PROFILES_ACTIVE=docker
+      - REDIS_HOST=${REDIS_SWAGGER_AGGREGATOR_HOST}
+      - REDIS_PORT=${REDIS_SWAGGER_AGGREGATOR_PORT}
     depends_on:
-#todo redis
-#      redis:
-#        condition: service_healthy
+      swagger-aggregator-redis:
+        condition: service_healthy
       discovery-server:
         condition: service_healthy
+    networks:
+      - progressive-net
+
+  swagger-aggregator-redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
     networks:
       - progressive-net
 

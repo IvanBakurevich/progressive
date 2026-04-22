@@ -1,46 +1,52 @@
 package com.github.ivanbakurevich.progressive.swagger.aggregator.service;
 
 import com.github.ivanbakurevich.progressive.swagger.aggregator.model.OpenApiData;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.redis.core.ReactiveRedisTemplate;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
 import java.time.LocalDateTime;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 
 @Service
+@RequiredArgsConstructor
 public class OpenApiCacheService {
 
-    // TODO in memory -> redis
-    private final Map<String, OpenApiData> storageCache = new ConcurrentHashMap<>();
+    private static final String REDIS_KEY_PREFIX = "openapi:cache:";
 
-    public OpenApiData put(String serviceId, String json, String instanceId, String eTag) {
+    private final ReactiveRedisTemplate<String, OpenApiData> redisTemplate;
+
+    public Mono<OpenApiData> put(String serviceId, String json, String instanceId, String eTag) {
         OpenApiData entry = new OpenApiData(json, LocalDateTime.now(), instanceId, eTag);
-        storageCache.put(serviceId, entry);
-        return entry;
+        return redisTemplate.opsForValue()
+                .set(REDIS_KEY_PREFIX + serviceId, entry)
+                .thenReturn(entry);
     }
 
-    public Optional<OpenApiData> get(String serviceId) {
-        return Optional.ofNullable(storageCache.get(serviceId));
+    public Mono<OpenApiData> get(String serviceId) {
+        return redisTemplate.opsForValue().get(REDIS_KEY_PREFIX + serviceId);
     }
 
-    public Set<String> getAllServiceIds() {
-        return storageCache.keySet();
+    public Flux<String> getAllServiceIds() {
+        return redisTemplate.keys(REDIS_KEY_PREFIX + "*")
+                .map(key -> key.replace(REDIS_KEY_PREFIX, ""));
     }
 
-    public void remove(String serviceId) {
-        storageCache.remove(serviceId);
+    public Mono<Boolean> remove(String serviceId) {
+        return redisTemplate.opsForValue().delete(REDIS_KEY_PREFIX + serviceId);
     }
 
-    public Optional<OpenApiData> updateAfterSync(String serviceId, String instanceId) {
-        return Optional.ofNullable(storageCache.computeIfPresent(serviceId, (id, cachedEntry) ->
-                new OpenApiData(
-                        cachedEntry.openApiRawJson(),
-                        LocalDateTime.now(),
-                        instanceId,
-                        cachedEntry.eTag()
-                )
-        ));
+    public Mono<OpenApiData> updateAfterSync(String serviceId, String instanceId) {
+        return get(serviceId)
+                .flatMap(cached -> {
+                    OpenApiData updated = new OpenApiData(
+                            cached.openApiRawJson(),
+                            LocalDateTime.now(),
+                            instanceId,
+                            cached.eTag()
+                    );
+                    return put(serviceId, updated.openApiRawJson(), instanceId, updated.eTag());
+                });
     }
 }

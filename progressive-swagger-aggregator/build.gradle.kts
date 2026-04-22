@@ -9,6 +9,7 @@ dependencies {
     annotationProcessor(libs.lombok)
 
     implementation("org.springframework.boot:spring-boot-starter-webflux")
+    implementation("org.springframework.boot:spring-boot-starter-data-redis-reactive")
     implementation(libs.swagger.parser)
     implementation(libs.springdoc.openapi.starter.webflux.ui)
     implementation(libs.spring.cloud.starter.netflix.eureka.client)

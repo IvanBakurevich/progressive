@@ -7,7 +7,7 @@
 - находит сервисы через Eureka;
 - фильтрует сервисы по metadata-флагу `expose-public-swagger=true`;
 - загружает OpenAPI JSON по service-id (через Spring Cloud LoadBalancer);
-- кэширует исходный OpenAPI JSON в памяти;
+- кэширует исходный OpenAPI JSON в Redis;
 - при отдаче документации применяет кастомайзеры (OAuth схема, метаданные LIVE/OFFLINE, время синхронизации).
 
 ## Основные URL
@@ -72,6 +72,8 @@ springdoc:
 - `KEYCLOAK_URL` — базовый URL Keycloak
 - `KEYCLOAK_REALM` — realm (по умолчанию `progressive-realm`)
 - `KEYCLOAK_CLIENT_ID` — OAuth client-id (по умолчанию `progressive-client`)
+- `REDIS_HOST` — Хост сервера Redis
+- `REDIS_PORT` — Порт сервера Redis
 
 ### Настройки `application.yaml`
 
@@ -110,10 +112,4 @@ progressive:
 
 - Eureka: `http://localhost:8761`
 - порт сервиса: `8082`
-
-## Текущее ограничение
-
-Сейчас кэш хранится in-memory (внутри инстанса агрегатора).  
-Для production в Kubernetes с несколькими репликами рекомендуется вынести кэш в Redis или другое общее хранилище. 
-
-[//]: # (todo поправить после добавления редиса, в т к переменные среды)
+- Redis `http://localhost:6379`
