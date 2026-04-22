@@ -74,12 +74,15 @@ springdoc:
 - `KEYCLOAK_CLIENT_ID` — OAuth client-id (по умолчанию `progressive-client`)
 - `REDIS_HOST` — Хост сервера Redis
 - `REDIS_PORT` — Порт сервера Redis
+- `REDIS_CACHE_TTL` — Время жизни данных в Redis
 
 ### Настройки `application.yaml`
 
 ```yaml
 progressive:
   swagger-aggregator:
+    cache:
+      ttl: 24h
     source:
       protocol: http
       open-api-base-path: /api/documentation
@@ -113,3 +116,14 @@ progressive:
 - Eureka: `http://localhost:8761`
 - порт сервиса: `8082`
 - Redis `http://localhost:6379`
+
+### Переменные окружения (Docker Compose)
+
+Вы можете настроить сервис через `.env` файл. Если переменные не заданы, используются значения по умолчанию из профиля `docker`.
+
+
+| Переменная                           | Описание            | Значение по умолчанию       |
+|:-------------------------------------|:--------------------|:----------------------------|
+| `REDIS_SWAGGER_AGGREGATOR_HOST`      | Хост Redis          | `swagger-aggregator-redis`  |
+| `REDIS_SWAGGER_AGGREGATOR_PORT`      | Порт Redis          | `6379`                      |
+| `REDIS_SWAGGER_AGGREGATOR_CACHE_TTL` | TTL кэша (duration) | `24h` (из application.yaml) |

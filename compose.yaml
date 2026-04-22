@@ -97,6 +97,7 @@ services:
       dockerfile: progressive-swagger-aggregator/Dockerfile
     environment:
       - SPRING_PROFILES_ACTIVE=docker
+      - REDIS_CACHE_TTL= ${REDIS_SWAGGER_AGGREGATOR_CACHE_TTL:-}
       - REDIS_HOST=${REDIS_SWAGGER_AGGREGATOR_HOST}
       - REDIS_PORT=${REDIS_SWAGGER_AGGREGATOR_PORT}
     depends_on:

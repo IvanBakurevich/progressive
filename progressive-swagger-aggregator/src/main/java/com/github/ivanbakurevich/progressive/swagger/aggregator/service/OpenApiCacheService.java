@@ -1,5 +1,6 @@
 package com.github.ivanbakurevich.progressive.swagger.aggregator.service;
 
+import com.github.ivanbakurevich.progressive.swagger.aggregator.config.properties.CacheProperties;
 import com.github.ivanbakurevich.progressive.swagger.aggregator.model.OpenApiData;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.ReactiveRedisTemplate;
@@ -13,28 +14,27 @@ import java.time.LocalDateTime;
 @RequiredArgsConstructor
 public class OpenApiCacheService {
 
-    private static final String REDIS_KEY_PREFIX = "openapi:cache:";
-
     private final ReactiveRedisTemplate<String, OpenApiData> redisTemplate;
+    private final CacheProperties cacheProperties;
 
     public Mono<OpenApiData> put(String serviceId, String json, String instanceId, String eTag) {
         OpenApiData entry = new OpenApiData(json, LocalDateTime.now(), instanceId, eTag);
         return redisTemplate.opsForValue()
-                .set(REDIS_KEY_PREFIX + serviceId, entry)
+                .set(cacheProperties.getPrefix() + serviceId, entry, cacheProperties.getTtl())
                 .thenReturn(entry);
     }
 
     public Mono<OpenApiData> get(String serviceId) {
-        return redisTemplate.opsForValue().get(REDIS_KEY_PREFIX + serviceId);
+        return redisTemplate.opsForValue().get(cacheProperties.getPrefix() + serviceId);
     }
 
     public Flux<String> getAllServiceIds() {
-        return redisTemplate.keys(REDIS_KEY_PREFIX + "*")
-                .map(key -> key.replace(REDIS_KEY_PREFIX, ""));
+        return redisTemplate.keys(cacheProperties.getPrefix() + "*")
+                .map(key -> key.replace(cacheProperties.getPrefix(), ""));
     }
 
     public Mono<Boolean> remove(String serviceId) {
-        return redisTemplate.opsForValue().delete(REDIS_KEY_PREFIX + serviceId);
+        return redisTemplate.opsForValue().delete(cacheProperties.getPrefix() + serviceId);
     }
 
     public Mono<OpenApiData> updateAfterSync(String serviceId, String instanceId) {

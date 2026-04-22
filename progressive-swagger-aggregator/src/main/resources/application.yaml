@@ -28,6 +28,8 @@ springdoc:
 
 progressive:
   swagger-aggregator:
+    cache:
+      ttl: ${REDIS_CACHE_TTL:24h}
     oauth:
       authorization-url: ${KEYCLOAK_URL}/realms/${KEYCLOAK_REALM:progressive-realm}/protocol/openid-connect/auth
       token-url: ${KEYCLOAK_URL}/realms/${KEYCLOAK_REALM:progressive-realm}/protocol/openid-connect/token
