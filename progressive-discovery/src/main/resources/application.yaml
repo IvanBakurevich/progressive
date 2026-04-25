@@ -12,4 +12,21 @@ eureka:
   server:
     enable-self-preservation: false
 
-#TODO actuator
+management:
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+  endpoints:
+    enabled-by-default: true
+    web:
+      exposure:
+        include: info, health, metrics, prometheus
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}

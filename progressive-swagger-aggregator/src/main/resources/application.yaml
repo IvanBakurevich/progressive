@@ -26,6 +26,25 @@ springdoc:
     path: /api/documentation
   paths-to-exclude: /**
 
+management:
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+  endpoints:
+    enabled-by-default: true
+    web:
+      exposure:
+        include: info, health, metrics, prometheus
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
 progressive:
   swagger-aggregator:
     cache:
