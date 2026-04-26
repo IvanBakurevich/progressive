@@ -37,6 +37,7 @@ public class OpenApiCacheService {
         return redisTemplate.opsForValue().delete(cacheProperties.getPrefix() + serviceId);
     }
 
+    //todo поработать над нэймингом, пут передавать мб модель. updateAndGet()? обновлять только поля записи, а не все поле?
     public Mono<OpenApiData> updateAfterSync(String serviceId, String instanceId) {
         return get(serviceId)
                 .flatMap(cached -> {

@@ -19,6 +19,7 @@ public class SynchronizationProperties {
 
     @Positive
     private Long syncIntervalSeconds = 3600L;
+    //todo fetch policy: onstart onrefresh
     private boolean fetchOpenapiOnStartup = true;
     private boolean fetchOpenapiOnRefresh = true;
 

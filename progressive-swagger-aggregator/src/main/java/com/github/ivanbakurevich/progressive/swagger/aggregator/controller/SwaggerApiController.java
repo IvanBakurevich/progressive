@@ -16,7 +16,7 @@ public class SwaggerApiController {
 
     @GetMapping("/{serviceId}")
     public Mono<String> getServiceDocs(@PathVariable String serviceId) {
-        return aggregatorService.loadOpenApi(serviceId, true);
+        return aggregatorService.fetchOpenApi(serviceId, true);
     }
 
     //TODO а нужно ли?
