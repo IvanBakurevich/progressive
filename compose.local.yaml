@@ -23,6 +23,14 @@ services:
   discovery-server:
     ports:
       - "${DISCOVERY_EXT_PORT:-8761}:8761"
+  prometheus:
+    ports:
+      - "${PROMETHEUS_EXT_PORT:-9090}:9090"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+  grafana:
+    ports:
+      - "${GRAFANA_EXT_PORT:-3000}:3000"
 
   redis-insight:
     image: redis/redisinsight:latest
