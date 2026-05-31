@@ -1,8 +1,0 @@
-package com.github.ivanbakurevich.progressive.repository;
-
-import com.github.ivanbakurevich.progressive.entity.Equipment;
-import org.springframework.data.jpa.repository.JpaRepository;
-
-public interface EquipmentRepository extends JpaRepository<Equipment, Long> {
-    boolean existsByName(String name);
-}

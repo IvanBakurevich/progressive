@@ -1,4 +1,4 @@
-POSTGRES_URL: jdbc:postgresql://localhost:5432/progressive
+POSTGRES_URL: jdbc:postgresql://localhost:5432/progressive_core
 POSTGRES_USERNAME: postgres
 POSTGRES_PASSWORD: postgres
 DISCOVERY_SERVER_URL: http://localhost:8761
