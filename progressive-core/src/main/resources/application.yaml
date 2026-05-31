@@ -58,17 +58,15 @@ springdoc:
     path:
       /api/documentation/index.html
 
-app:
+progressive:
   workout:
     difficulty:
-      #todo naming, для пропертей приложения префикс PROGRESSIVE в переменных окружения
-      beginner-weight: ${DIFFICULTY_BEGINNER_WEIGHT:}
-      intermediate-weight: ${DIFFICULTY_INTERMEDIATE_WEIGHT:}
-      advanced-weight: ${DIFFICULTY_ADVANCED_WEIGHT:}
-      intermediate-threshold: ${DIFFICULTY_INTERMEDIATE_THRESHOLD:}
-      advanced-threshold: ${DIFFICULTY_ADVANCED_THRESHOLD:}
-
-progressive:
+      beginner-weight: ${PROGRESSIVE_WORKOUT_DIFFICULTY_BEGINNER_WEIGHT:}
+      intermediate-weight: ${PROGRESSIVE_WORKOUT_DIFFICULTY_INTERMEDIATE_WEIGHT:}
+      advanced-weight: ${PROGRESSIVE_WORKOUT_DIFFICULTY_ADVANCED_WEIGHT:}
+      intermediate-threshold: ${PROGRESSIVE_WORKOUT_DIFFICULTY_INTERMEDIATE_THRESHOLD:}
+      advanced-threshold: ${PROGRESSIVE_WORKOUT_DIFFICULTY_ADVANCED_THRESHOLD:}
   diagnostics:
     log-dev-features: ${PROGRESSIVE_DIAGNOSTICS_LOG_DEV_FEATURES:}
     fail-on-dev-features: ${PROGRESSIVE_DIAGNOSTICS_FAIL_ON_DEV_FEATURES:}
+

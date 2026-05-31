@@ -3,11 +3,11 @@ package com.github.ivanbakurevich.progressive.core.config.properties;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.context.annotation.Configuration;
+import org.springframework.stereotype.Component;
 
 @Getter
 @Setter
-@Configuration
+@Component
 @ConfigurationProperties(prefix = "progressive.diagnostics")
 public class DiagnosticsProperties {
 

@@ -56,26 +56,26 @@ class EquipmentCreateDtoValidationTest extends BaseValidationTest {
 
     @ParameterizedTest
     @ValueSource(ints = {1, 2, 100, 255})
-    @DisplayName("name: should pass when length is uo to 255")
+    @DisplayName("name: should pass when length is up to 255")
     void whenNameHasAllowedLength_thenNoViolations(int length) {
         EquipmentCreateDto dto = Instancio.of(EquipmentCreateDto.class)
                 .generate(field(EquipmentCreateDto::name),
                         gen -> gen.string().length(length).mixedCase())
                 .create();
         var violations = validate(dto);
-        assertThat(violations).as("todo").isEmpty();
+        assertThat(violations).isEmpty();
     }
 
     @ParameterizedTest
     @ValueSource(ints = {1, 2, 100, 255})
-    @DisplayName("description: should pass when length is uo to 255")
+    @DisplayName("description: should pass when length is up to 255")
     void whenDescriptionHasAllowedLength_thenNoViolations(int length) {
         EquipmentCreateDto dto = Instancio.of(EquipmentCreateDto.class)
                 .generate(field(EquipmentCreateDto::description),
                         gen -> gen.string().length(length).mixedCase())
                 .create();
         var violations = validate(dto);
-        assertThat(violations).as("todo").isEmpty();
+        assertThat(violations).isEmpty();
     }
 
     @Test
