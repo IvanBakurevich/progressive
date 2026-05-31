@@ -3,8 +3,6 @@ package com.github.ivanbakurevich.progressive.core.unit.service;
 import com.github.ivanbakurevich.progressive.core.annotation.Unit;
 import com.github.ivanbakurevich.progressive.core.dto.*;
 import com.github.ivanbakurevich.progressive.core.entity.*;
-import com.github.ivanbakurevich.progressive.dto.*;
-import com.github.ivanbakurevich.progressive.entity.*;
 import com.github.ivanbakurevich.progressive.core.enums.DifficultyLevel;
 import com.github.ivanbakurevich.progressive.core.enums.ExerciseType;
 import com.github.ivanbakurevich.progressive.core.enums.MeasurementType;
