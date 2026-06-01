@@ -1,5 +1,6 @@
 package com.github.ivanbakurevich.progressive.core.config.diagnostics;
 
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
 
 public record SimpleDevelopmentFeature(String name, String description) implements DevelopmentFeature {
@@ -9,8 +10,8 @@ public record SimpleDevelopmentFeature(String name, String description) implemen
     }
 
     public SimpleDevelopmentFeature {
-        Validate.notBlank(name, "name cannot be blank");
-        Validate.notBlank(description, "description cannot be blank");
+        Validate.isTrue(StringUtils.isNotBlank(name), "name cannot be blank");
+        Validate.isTrue(StringUtils.isNotBlank(description), "description cannot be blank");
     }
 
     @Override

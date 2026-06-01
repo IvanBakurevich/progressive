@@ -15,6 +15,19 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class DevelopmentFeaturesDiagnosticsListener {
 
+    public static final String ERROR_TEMPLATE = """
+            
+            ===============================================================================
+            CRITICAL SECURITY BLOCK: Non-production configuration detected on startup!
+            The application is configured to fail when development features are active.
+            Active features found:
+            %s
+            ===============================================================================""";
+    public static final String LOG_MESSAGE_TEMPLATE = "Development features detected. Active features:\n{}";
+
+    public static final String FEATURE_LINE_TEMPLATE = "   %s - %s";
+
+
     private final List<DevelopmentFeature> developmentFeatures;
     private final DiagnosticsProperties diagnosticsProperties;
 
@@ -25,25 +38,18 @@ public class DevelopmentFeaturesDiagnosticsListener {
         }
 
         String formattedFeatures = developmentFeatures.stream()
-                .map(f -> String.format("   %s - %s", f.getName(), f.getDescription()))
+                .map(f -> String.format(FEATURE_LINE_TEMPLATE, f.getName(), f.getDescription()))
                 .collect(Collectors.joining(",\n"));
 
-        if (diagnosticsProperties.getFailOnDevFeatures()) {
-            String errorMessage = """
-                    
-                    ===============================================================================
-                    CRITICAL SECURITY BLOCK: Non-production configuration detected on startup!
-                    The application is configured to fail when development features are active.
-                    Active features found:
-                    %s
-                    ==============================================================================="""
+        if (Boolean.TRUE.equals(diagnosticsProperties.getFailOnDevFeatures())) {
+            String errorMessage = ERROR_TEMPLATE
                     .formatted(formattedFeatures);
 
             throw new IllegalStateException(errorMessage);
         }
 
-        if (diagnosticsProperties.getLogDevFeatures()) {
-            log.warn("Development features detected. Active features:\n{}", formattedFeatures);
+        if (Boolean.TRUE.equals(diagnosticsProperties.getLogDevFeatures())) {
+            log.warn(LOG_MESSAGE_TEMPLATE, formattedFeatures);
         }
     }
 }
