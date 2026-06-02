@@ -1,3 +1,5 @@
+KEYCLOAK_URL: http://mock-keycloak-auth-server:8080
+DISCOVERY_SERVER_URL: http://mock-discovery-server:8761
 spring:
   jpa:
     hibernate:
