@@ -24,6 +24,10 @@ spring:
       resourceserver:
         jwt:
           issuer-uri: ${KEYCLOAK_URL}/realms/${KEYCLOAK_REALM:progressive-realm}
+  cache:
+    caffeine:
+      spec: expireAfterWrite=1m,maximumSize=500,recordStats
+    cache-names: equipments
 management:
   prometheus:
     metrics:

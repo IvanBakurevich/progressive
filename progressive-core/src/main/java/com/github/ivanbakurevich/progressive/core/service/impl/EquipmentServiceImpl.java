@@ -11,8 +11,11 @@ import com.github.ivanbakurevich.progressive.core.repository.EquipmentRepository
 import com.github.ivanbakurevich.progressive.core.service.EquipmentService;
 import com.github.ivanbakurevich.progressive.core.service.EquipmentServiceInternal;
 import com.github.ivanbakurevich.progressive.core.util.ValidationUtils;
+import com.github.ivanbakurevich.progressive.core.util.constants.CacheNames;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheConfig;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,6 +26,7 @@ import java.util.Objects;
 @Service
 @Slf4j
 @RequiredArgsConstructor
+@CacheConfig(cacheNames = CacheNames.EQUIPMENTS)
 public class EquipmentServiceImpl implements EquipmentService, EquipmentServiceInternal {
 
     private final EquipmentRepository equipmentRepository;
@@ -30,6 +34,7 @@ public class EquipmentServiceImpl implements EquipmentService, EquipmentServiceI
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable
     public List<EquipmentDto> getAllEquipments() {
         log.info("Fetching all equipments");
         return equipmentRepository.findAll().stream()
@@ -39,6 +44,7 @@ public class EquipmentServiceImpl implements EquipmentService, EquipmentServiceI
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable
     public EquipmentDto getEquipmentById(Long id) {
         log.info("Fetching equipment with id: {}", id);
         return equipmentRepository.findById(id)
