@@ -9,7 +9,6 @@ import lombok.Setter;
 import lombok.ToString;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.stereotype.Component;
 import org.springframework.validation.annotation.Validated;
 
@@ -19,8 +18,10 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 @Slf4j
 @Component
-@ConfigurationProperties(prefix = "progressive.workout.difficulty")
+@ConfigurationProperties(prefix = WorkoutDifficultyProperties.PREFIX)
 public class WorkoutDifficultyProperties {
+
+    public static final String PREFIX = "progressive.workout.difficulty";
 
     /**
      * Weight value assigned to BEGINNER exercises
@@ -57,6 +58,7 @@ public class WorkoutDifficultyProperties {
     @PositiveOrZero
     private Double advancedThreshold = 1.7;
 
+    //TODO избавиться от логгировани в конфигах. Если нужно, сделать единую точку, которая логгирует нужные настройки старта приложения
     @PostConstruct
     public void logConfig() {
         log.info("Loaded configuration: {}", this);

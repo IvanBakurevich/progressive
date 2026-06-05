@@ -32,6 +32,13 @@ management:
     env:
       show-values: always
 
+#progressive:
+#  cache:
+#      ttls:
+#        equipment: 1h
+#        sample: 24d
+#      disable-ttls-name-validation: true
+
 #logging:
 #  level:
 #    org.flywaydb: DEBUG

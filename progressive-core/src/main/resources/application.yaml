@@ -28,16 +28,6 @@ spring:
     redis:
       host: ${REDIS_HOST}
       port: ${REDIS_PORT}
-  cache:
-    # TODO добавить возможность сетить через переменные среды в пропертях.
-    # конфигурация через проперти игнорируется при создании бина (берется дефолт),
-    # непонятно как считать yaml настроку без написания своего configProperties ИЛИ ручного перекладывания автоконфигуренных пропертей
-#    redis:
-#      time-to-live: 15m
-#      cache-null-values: false
-#      enable-statistics: true
-#      key-prefix: progressive-core
-#    cache-names: equipments
 management:
   prometheus:
     metrics:
@@ -83,4 +73,6 @@ progressive:
   diagnostics:
     log-dev-features: ${PROGRESSIVE_DIAGNOSTICS_LOG_DEV_FEATURES:}
     fail-on-dev-features: ${PROGRESSIVE_DIAGNOSTICS_FAIL_ON_DEV_FEATURES:}
-
+  cache:
+    prefix: "${spring.application.name}:"
+    default-ttl: ${PROGRESSIVE_CACHE_DEFAULT_TTL:}

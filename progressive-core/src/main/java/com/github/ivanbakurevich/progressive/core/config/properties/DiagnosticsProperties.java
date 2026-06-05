@@ -8,8 +8,10 @@ import org.springframework.stereotype.Component;
 @Getter
 @Setter
 @Component
-@ConfigurationProperties(prefix = "progressive.diagnostics")
+@ConfigurationProperties(prefix = DiagnosticsProperties.PREFIX)
 public class DiagnosticsProperties {
+
+    public static final String PREFIX = "progressive.diagnostics";
 
     /**
      * Разрешить вывод списка активных development-фич в лог при старте.
