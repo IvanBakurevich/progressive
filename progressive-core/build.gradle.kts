@@ -21,7 +21,7 @@ dependencies {
     implementation(libs.flyway.database.postgresql)
     implementation(libs.micrometer.prometheus)
     implementation("org.springframework.boot:spring-boot-starter-cache")
-    implementation("com.github.ben-manes.caffeine:caffeine")
+    implementation("org.springframework.boot:spring-boot-starter-data-redis")
 
     runtimeOnly(libs.postgresql)
 

@@ -24,10 +24,20 @@ spring:
       resourceserver:
         jwt:
           issuer-uri: ${KEYCLOAK_URL}/realms/${KEYCLOAK_REALM:progressive-realm}
+  data:
+    redis:
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT}
   cache:
-    caffeine:
-      spec: expireAfterWrite=1m,maximumSize=500,recordStats
-    cache-names: equipments
+    # TODO добавить возможность сетить через переменные среды в пропертях.
+    # конфигурация через проперти игнорируется при создании бина (берется дефолт),
+    # непонятно как считать yaml настроку без написания своего configProperties ИЛИ ручного перекладывания автоконфигуренных пропертей
+#    redis:
+#      time-to-live: 15m
+#      cache-null-values: false
+#      enable-statistics: true
+#      key-prefix: progressive-core
+#    cache-names: equipments
 management:
   prometheus:
     metrics:

@@ -11,6 +11,9 @@ services:
   db-core:
     ports:
       - "${DB_CORE_EXT_PORT:-5432}:5432"
+  core-redis:
+    ports:
+      - "${CORE_REDIS_EXT_PORT:-6380}:6379"
   gateway-service:
     ports:
       - "${GATEWAY_EXT_PORT:-8080}:8080"
