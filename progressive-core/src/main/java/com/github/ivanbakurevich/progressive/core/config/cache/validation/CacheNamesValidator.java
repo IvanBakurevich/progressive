@@ -1,6 +1,7 @@
 package com.github.ivanbakurevich.progressive.core.config.cache.validation;
 
 import com.github.ivanbakurevich.progressive.core.config.properties.CacheProperties;
+import com.github.ivanbakurevich.progressive.core.config.properties.CacheValidationProperties;
 import com.github.ivanbakurevich.progressive.core.util.ConstantExtractor;
 import com.github.ivanbakurevich.progressive.core.util.constants.CacheNames;
 import jakarta.validation.ConstraintValidator;
@@ -20,14 +21,11 @@ public class CacheNamesValidator implements ConstraintValidator<ValidCacheNames,
 
     private static final Set<String> VALID_CACHE_NAMES = ConstantExtractor.extractStringConstants(CacheNames.class);
 
-    private final Environment environment;
+    private final CacheValidationProperties cacheValidationProperties;
 
     @Override
     public boolean isValid(Map<String, Duration> ttls, ConstraintValidatorContext context) {
-        String propertyKey = CacheProperties.CONFIG_PREFIX + ".disable-ttls-name-validation";
-        boolean isDisableValidation = environment.getProperty(propertyKey, Boolean.class, false);
-
-        if (isDisableValidation) {
+        if (Boolean.TRUE.equals(cacheValidationProperties.getDisableTtlsName())) {
             log.debug("Cache names validation disabled");
             return true;
         }

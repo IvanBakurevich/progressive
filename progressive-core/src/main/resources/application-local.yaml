@@ -34,10 +34,11 @@ management:
 
 #progressive:
 #  cache:
-#      ttls:
+#    ttls:
 #        equipment: 1h
 #        sample: 24d
-#      disable-ttls-name-validation: true
+#    validation:
+#      disable-ttls-name: false
 
 #logging:
 #  level:

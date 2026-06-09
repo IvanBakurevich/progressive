@@ -1,5 +1,7 @@
 KEYCLOAK_URL: http://mock-keycloak-auth-server:8080
 DISCOVERY_SERVER_URL: http://mock-discovery-server:8761
+REDIS_HOST: ${test.redis.host}
+REDIS_PORT: ${test.redis.port}
 spring:
   jpa:
     hibernate:

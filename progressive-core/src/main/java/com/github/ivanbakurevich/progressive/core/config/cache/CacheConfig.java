@@ -45,12 +45,14 @@ public class CacheConfig {
                 .cacheDefaults(baseConfig)
                 .withInitialCacheConfigurations(cacheConfigurations)
                 .enableStatistics()
+                // todo добавить строгие ключи для кэша + обновить логику конфигурации
+//                .disableCreateOnMissingCache()
                 .build();
     }
 
     @Bean
     @Conditional(OnDisabledCacheNamesValidationCondition.class)
-    public DevelopmentFeature disabledCacheNamesValidationFeature() {
+    public DevelopmentFeature disabledCacheNamesValidationFeature() {//todo написать тесты на создание/отсутствие бина каждой developmentFeature
         return SimpleDevelopmentFeature.of(
                 "Disabled Cache Names Validation",
                 "Strict validation of properties cache names against java constants is bypassed. " +

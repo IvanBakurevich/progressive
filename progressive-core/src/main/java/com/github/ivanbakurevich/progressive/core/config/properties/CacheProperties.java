@@ -58,21 +58,10 @@ public class CacheProperties {
      * </ul>
      * <p>
      * This map is strictly validated against pre-declared Java constants to prevent typos.
-     * This validation can be bypassed by setting {@link #disableTtlsNameValidation} to {@code true}.
+     * This validation can be bypassed by setting {@link CacheValidationProperties#getDisableTtlsName()} to {@code true}.
      * Initialized as an empty {@link HashMap} by default to prevent {@link NullPointerException}.
      */
     @ValidCacheNames
     private Map<String, @NotNull Duration> ttls = new HashMap<>();
-
-    /**
-     * Emergency toggle switch to control the strict name validation of the {@link #ttls} keys.
-     * <ul>
-     *   <li>{@code false} (Default): Strict validation is active. The application will fail to start
-     *   if an unrecognized cache name is detected in the configuration file (Fail-Fast behavior).</li>
-     *   <li>{@code true}: Validation is bypassed. Typing errors in cache names will be ignored, and
-     *   misconfigured caches will silently fall back to using the {@link #defaultTtl}.</li>
-     * </ul>
-     */
-    private boolean disableTtlsNameValidation = false;
 
 }
