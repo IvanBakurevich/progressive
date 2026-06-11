@@ -13,15 +13,15 @@ dependencies {
     implementation(libs.spring.boot.starter.web)
     implementation(libs.spring.boot.starter.validation)
     implementation(libs.spring.boot.starter.data.jpa)
+    implementation(libs.spring.boot.starter.data.redis)
     implementation(libs.spring.boot.starter.actuator)
     implementation(libs.spring.boot.starter.flyway)
+    implementation(libs.spring.boot.starter.cache)
     implementation(libs.spring.boot.starter.oauth2.resource.server)
     implementation(libs.spring.cloud.starter.netflix.eureka.client)
     implementation(libs.springdoc.openapi.starter.webmvc.ui)
     implementation(libs.flyway.database.postgresql)
     implementation(libs.micrometer.prometheus)
-    implementation("org.springframework.boot:spring-boot-starter-cache")
-    implementation("org.springframework.boot:spring-boot-starter-data-redis")
 
     runtimeOnly(libs.postgresql)
 
