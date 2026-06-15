@@ -53,6 +53,7 @@ tasks {
             excludeTags.add("e2e")
         }
         systemProperty("user.language", "en")
+        finalizedBy(named("jacocoTestReport"))
     }
 
     register<Test>("integrationTest") {
@@ -60,10 +61,10 @@ tasks {
         useJUnitPlatform {
             includeTags.add("integration")
         }
+        finalizedBy(named("jacocoTestReport"))
     }
 
     named<JacocoReport>("jacocoTestReport") {
-        dependsOn(named("test"), named("integrationTest"))
         reports {
             xml.required.set(true)
             html.required.set(true)
