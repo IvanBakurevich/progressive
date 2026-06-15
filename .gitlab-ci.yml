@@ -3,36 +3,73 @@ image: eclipse-temurin:25-jdk
 stages:
   - test
   - build
+  - lint
   - deploy
 
 cache:
   paths:
     - .gradle/
+    - "**/build/"
+    - .sonar/cache/  # 💡 Кэшируем плагины сонара, чтобы джоба не качала их заново каждый раз
 
-test:
-  stage: test
-  tags:
-    - macos
+.global_changes_list:
+  - "${MODULE_NAME}/**/*"
+  - "gradle/wrapper/libs.versions.toml"
+  - "settings.gradle.kts"
+  - "build.gradle.kts"
+  - ".gitlab-ci.yml"
+
+# Подключение файла из модуля core
+include:
+  - local: 'progressive-core/.gitlab-ci.yml'
+  - local: 'progressive-gateway/.gitlab-ci.yml'
+  - local: 'progressive-discovery/.gitlab-ci.yml'
+  - local: 'progressive-swagger-aggregator/.gitlab-ci.yml'
+
+# Шаблон 1: Автоматический запуск (для Unit-тестов)
+# Запускается ВСЕГДА: и при обычном пуше в ветку, и внутри MR на master dev
+.rules-auto-test:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "master" || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev")'
+      when: always
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+      changes: !reference [ .global_changes_list ]
+      when: always
+
+# Шаблон 2: Ручной запуск (для интеграционных тестов)
+.rules-manual-test:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "master" || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev")'
+      # testcontainers не работают в докер-контейнере на раннере. Раннер через shell работает
+      when: always
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+      when: always
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+      changes: !reference [ .global_changes_list ]
+      when: manual
+      allow_failure: true
+
+# Шаблон 3: Строго сборка JAR (только внутри MR на master dev)
+.rules-build-jar:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "master" || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev")'
+      when: always
+
+sonar-scan:
+  stage: lint
+  extends: .rules-build-jar #todo sonar зависит от условия build-jar. Сгруппировать условия более логически правильно
+  variables:
+    GIT_DEPTH: "0"                               # Скачиваем всю историю гита, чтобы сонар видел авторов багов
+    SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"   # Переносим кэш сонара внутрь папки проекта для GitLab
   script:
-    - ./gradlew test
+    - ./gradlew sonar -Dsonar.token=$SONAR_TOKEN -Dsonar.host.url=$SONAR_HOST_URL
+    # todo добавить qualitygate: -Dsonar.qualitygate.wait=true
 
-build:
-  stage: build
-  tags:
-    - macos
-  script:
-    - ./gradlew build
-  artifacts:
-    paths:
-      - build/libs/*.jar
-
-deploy:
+# Заглушка деплоя всего проекта
+deploy-all:
   stage: deploy
-  tags:
-    - macos
   script:
     - echo "Deploy emulation..."
-  only:
-    - master
-  when: manual
-#  todo исправить пайплайн в учетом модулей
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "master"'
+      when: manual

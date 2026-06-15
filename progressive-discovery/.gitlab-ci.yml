@@ -1,0 +1,14 @@
+.discovery-vars:
+  variables:
+    MODULE_NAME: "progressive-discovery"
+
+discovery-build:
+  stage: build
+  extends:
+    - .rules-build-jar
+    - .discovery-vars
+  script:
+    - ./gradlew :${MODULE_NAME}:bootJar
+  artifacts:
+    paths:
+      - ${MODULE_NAME}/build/libs/*.jar

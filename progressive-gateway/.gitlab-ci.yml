@@ -1,0 +1,14 @@
+.gateway-vars:
+  variables:
+    MODULE_NAME: "progressive-gateway"
+
+gateway-build:
+  stage: build
+  extends:
+    - .rules-build-jar
+    - .gateway-vars
+  script:
+    - ./gradlew :${MODULE_NAME}:bootJar
+  artifacts:
+    paths:
+      - ${MODULE_NAME}/build/libs/*.jar

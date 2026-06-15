@@ -1,0 +1,50 @@
+.core-vars:
+  variables:
+    MODULE_NAME: "progressive-core"
+
+core-unit-test:
+  stage: test
+  extends:
+    - .rules-auto-test
+    - .core-vars
+  script:
+    - ./gradlew :${MODULE_NAME}:test
+  after_script:
+    # Вытаскиваем процент покрытия из HTML-отчета JaCoCo в лог GitLab
+    - |
+      REPORT_PATH="${MODULE_NAME}/build/reports/jacoco/test/html/index.html"
+      if [ -f "$REPORT_PATH" ]; then 
+        echo "Total coverage: $(grep -o 'Total[^%]*%' $REPORT_PATH | grep -o '[1-9]\{1,3\}.%')"
+      fi
+  coverage: '/Total coverage:\s{1,2}([0-9]{1,3})%/'
+  artifacts:
+    when: always
+    expire_in: 1 week
+    reports:
+      # JUnit отчет для вкладки "Tests" в GitLab Merge Request
+      junit:
+        - ${MODULE_NAME}/build/test-results/test/TEST-*.xml
+    paths:
+      # XML отчет JaCoCo для будущего анализа Сонаром
+      - ${MODULE_NAME}/build/reports/jacoco/test/jacocoTestReport.xml
+
+core-integration-test:
+  stage: test
+  extends:
+    - .rules-manual-test
+    - .core-vars
+  script:
+    - ./gradlew :${MODULE_NAME}:integrationTest
+
+core-build:
+  stage: build
+  extends:
+    - .rules-build-jar
+    - .core-vars
+  script:
+    - ./gradlew :${MODULE_NAME}:bootJar
+  artifacts:
+    name: "${MODULE_NAME}-${CI_COMMIT_SHORT_SHA}"
+    expire_in: 1 week
+    paths:
+      - ${MODULE_NAME}/build/libs/*.jar

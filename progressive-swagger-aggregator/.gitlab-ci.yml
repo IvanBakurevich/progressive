@@ -1,0 +1,14 @@
+.swagger-aggregator-vars:
+  variables:
+    MODULE_NAME: "progressive-swagger-aggregator"
+
+swagger-aggregator-build:
+  stage: build
+  extends:
+    - .rules-build-jar
+    - .swagger-aggregator-vars
+  script:
+    - ./gradlew :${MODULE_NAME}:bootJar
+  artifacts:
+    paths:
+      - ${MODULE_NAME}/build/libs/*.jar
