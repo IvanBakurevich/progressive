@@ -2,13 +2,7 @@
   variables:
     MODULE_NAME: "progressive-gateway"
 
-gateway-build:
-  stage: build
+gateway-docker-publish:
   extends:
-    - .rules-build-jar
+    - .build-docker-image-template
     - .gateway-vars
-  script:
-    - ./gradlew :${MODULE_NAME}:bootJar
-  artifacts:
-    paths:
-      - ${MODULE_NAME}/build/libs/*.jar
