@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.vault.name }}-deployment
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: {{ .Values.vault.name }}
+spec:
+  replicas: {{ .Values.vault.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Values.vault.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.vault.name }}
+    spec:
+      serviceAccountName: vault-sa
+      containers:
+        - name: vault
+          image: "{{ .Values.vault.image.repository }}:{{ .Values.vault.image.tag }}"
+          ports:
+            - containerPort: {{ .Values.vault.containerPort }}
+          env:
+            # Настройки для запуска легковесного Vault в памяти для DEV-среды
+            - name: VAULT_DEV_ROOT_TOKEN_ID
+              value: {{ .Values.vault.secret.rootToken | quote }}
+            - name: VAULT_DEV_LISTEN_ADDRESS
+              value: "0.0.0.0:{{ .Values.vault.containerPort }}"

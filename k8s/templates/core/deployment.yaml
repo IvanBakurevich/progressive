@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.coreService.name }}-deployment
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: {{ .Values.coreService.name }}
+spec:
+  replicas: {{ .Values.coreService.replicaCount | default 1 }}
+  selector:
+    matchLabels:
+      app: {{ .Values.coreService.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.coreService.name }}
+    spec:
+      # 💡 КРИТИЧНО: Привязываем наш паспорт безопасности к Поду приложения
+      serviceAccountName: progressive-sa
+      containers:
+        - name: core-service
+          image: "{{ .Values.coreService.image.repository }}:{{ .Values.coreService.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.coreService.image.pullPolicy | default "IfNotPresent" }}
+          ports:
+            - containerPort: {{ .Values.coreService.ports.containerPort | default 8080 }}
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: {{ .Values.coreService.env.springProfilesActive | default "k8s" | quote }}
+            - name: REDIS_HOST
+              value: {{ .Values.coreRedis.name | quote }}
+            - name: REDIS_PORT
+              value: {{ .Values.coreRedis.containerPort | quote }}

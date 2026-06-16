@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.corePostgres.name }}-deployment
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: {{ .Values.corePostgres.name }}
+spec:
+  replicas: {{ .Values.corePostgres.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Values.corePostgres.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.corePostgres.name }}
+    spec:
+      containers:
+        - name: core-postgres
+          image: "{{ .Values.corePostgres.image.repository }}:{{ .Values.corePostgres.image.tag }}"
+          ports:
+            - containerPort: {{ .Values.corePostgres.containerPort }}
+          env:
+            # 1. Имя базы берем из ConfigMap
+            - name: POSTGRES_DB
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ .Values.corePostgres.name }}-config
+                  key: POSTGRES_DB
+            # 2. Логин берем из ConfigMap
+            - name: POSTGRES_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ .Values.corePostgres.name }}-config
+                  key: POSTGRES_USER
+            # 3. Пароль берем из Secret
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.corePostgres.name }}-secret
+                  key: POSTGRES_PASSWORD

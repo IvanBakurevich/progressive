@@ -19,6 +19,7 @@ dependencies {
     implementation(libs.spring.boot.starter.cache)
     implementation(libs.spring.boot.starter.oauth2.resource.server)
     implementation(libs.spring.cloud.starter.netflix.eureka.client)
+    implementation(libs.spring.cloud.starter.vault.config)
     implementation(libs.springdoc.openapi.starter.webmvc.ui)
     implementation(libs.flyway.database.postgresql)
     implementation(libs.micrometer.prometheus)

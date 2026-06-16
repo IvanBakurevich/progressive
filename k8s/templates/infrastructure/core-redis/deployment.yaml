@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.coreRedis.name }}-deployment
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: {{ .Values.coreRedis.name }}
+spec:
+  replicas: {{ .Values.coreRedis.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Values.coreRedis.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.coreRedis.name }}
+    spec:
+      containers:
+        - name: core-redis
+          image: "{{ .Values.coreRedis.image.repository }}:{{ .Values.coreRedis.image.tag }}"
+          imagePullPolicy: {{ .Values.coreRedis.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.coreRedis.containerPort }}

@@ -1,0 +1,11 @@
+spring:
+  cloud:
+    vault:
+      host: vault               # Сетевое имя сервиса Vault внутри нашего кластера Kind
+      port: 8200
+      scheme: http
+      authentication: KUBERNETES # Включаем беспарольную авторизацию через токен K8s
+      kubernetes:
+        role: progressive-role   # Имя роли, которую мы настроим в Vault
+        # Путь к системному токену, который Kubernetes сам автоматически подложит внутрь контейнера
+        service-account-token-file: /var/run/secrets/kubernetes.io/serviceaccount/token

@@ -1,0 +1,58 @@
+namespace: default
+
+registry:
+  server: ://gitlab.com
+  username: "gitlab+deploy-token-14090219"
+  secrets:
+    token: "" # TODO secret
+
+#===SERVICES===
+coreService:
+  name: core-service
+  replicaCount: 1
+  image:
+    repository: registry.gitlab.com/bakurevich.ivan/progressive/progressive-core
+    tag: "latest" #todo вроде бы опасно так писать
+    pullPolicy: Always # Kind сначала поищет локально, для прода поменяем на Always
+  ports:
+    containerPort: 8080 # Порт внутри самого приложения Spring Boot
+    servicePort: 8080   # Порт, по которому другие поды будут стучаться в core-service
+  env:
+    springProfilesActive: "k8s,no-security"
+
+#===INFRASTRUCTURE===
+coreRedis:
+  name: core-redis
+  replicaCount: 1
+  image:
+    repository: redis
+    tag: 7-alpine
+    pullPolicy: IfNotPresent
+  containerPort: 6379 # Порт внутри самого приложения Spring Boot
+  servicePort: 6379   # Порт, по которому другие поды будут стучаться в core-redis
+
+corePostgres:
+  name: core-postgres
+  replicaCount: 1
+  image:
+    repository: postgres
+    tag: 16
+    pullPolicy: IfNotPresent
+  containerPort: 5432
+  servicePort: 5432
+  dbName: "progressive_core"#todo variables еще вообще не смотрел это
+  dbUser: "postgres"
+  secrets:
+    password: "postgres" # TODO secret
+
+vault:
+  name: vault
+  replicaCount: 1
+  image:
+    repository: hashicorp/vault
+    tag: 1.15.2
+    pullPolicy: IfNotPresent
+  containerPort: 8200
+  servicePort: 8200
+  secret:
+    rootToken: "my-root-token" # TODO secret

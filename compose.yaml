@@ -52,6 +52,8 @@ services:
       - POSTGRES_URL=jdbc:postgresql://${DB_CORE_HOST}:${DB_CORE_PORT}/${DB_CORE_NAME}
       - POSTGRES_USERNAME=${DB_CORE_USER}
       - POSTGRES_PASSWORD=${DB_CORE_PASSWORD}
+      - REDIS_HOST=${REDIS_CORE_HOST}
+      - REDIS_PORT=${REDIS_CORE_PORT}
     depends_on:
       db-core:
         condition: service_healthy
@@ -68,8 +70,6 @@ services:
       POSTGRES_DB: ${DB_CORE_NAME}
       POSTGRES_USER: ${DB_CORE_USER}
       POSTGRES_PASSWORD: ${DB_CORE_PASSWORD}
-      REDIS_HOST: ${REDIS_CORE_HOST}
-      REDIS_PORT: ${REDIS_CORE_PORT}
     volumes:
       - ./docker-data/db-core:/var/lib/postgresql/data
     healthcheck:

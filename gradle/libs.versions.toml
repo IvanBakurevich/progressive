@@ -35,9 +35,10 @@ spring-boot-starter-data-redis = { group = "org.springframework.boot", name = "s
 
 # Spring Cloud Starters
 spring-cloud-starter-gateway-server-webflux = { group = "org.springframework.cloud", name = "spring-cloud-starter-gateway-server-webflux" }
-spring-cloud-starter-netflix-eureka-client= { group = "org.springframework.cloud", name = "spring-cloud-starter-netflix-eureka-client" }
-spring-cloud-starter-netflix-eureka-server= { group = "org.springframework.cloud", name = "spring-cloud-starter-netflix-eureka-server" }
-spring-cloud-starter-loadbalancer= { group = "org.springframework.cloud", name = "spring-cloud-starter-loadbalancer" }
+spring-cloud-starter-netflix-eureka-client = { group = "org.springframework.cloud", name = "spring-cloud-starter-netflix-eureka-client" }
+spring-cloud-starter-netflix-eureka-server = { group = "org.springframework.cloud", name = "spring-cloud-starter-netflix-eureka-server" }
+spring-cloud-starter-loadbalancer = { group = "org.springframework.cloud", name = "spring-cloud-starter-loadbalancer" }
+spring-cloud-starter-vault-config = { group = "org.springframework.cloud", name = "spring-cloud-starter-vault-config" }
 
 # DB & API
 flyway-database-postgresql = { group = "org.flywaydb", name = "flyway-database-postgresql", version.ref = "flyway" }
