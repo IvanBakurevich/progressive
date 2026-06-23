@@ -15,11 +15,10 @@ spec:
       labels:
         app: {{ .Values.coreService.name }}
     spec:
-      # 💡 КРИТИЧНО: Привязываем наш паспорт безопасности к Поду приложения
       serviceAccountName: progressive-sa
       containers:
         - name: core-service
-          image: "{{ .Values.coreService.image.repository }}:{{ .Values.coreService.image.tag | default .Chart.AppVersion }}"
+          image: {{ printf "%s/%s/%s:%s" .Values.registry.server .Values.registry.imagePath .Values.coreService.image.name .Values.coreService.image.tag | quote }}
           imagePullPolicy: {{ .Values.coreService.image.pullPolicy | default "IfNotPresent" }}
           ports:
             - containerPort: {{ .Values.coreService.ports.containerPort | default 8080 }}

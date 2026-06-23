@@ -1,7 +1,8 @@
 namespace: default
 
 registry:
-  server: ://gitlab.com
+  server: registry.gitlab.com
+  imagePath: bakurevich.ivan/progressive
   username: "gitlab+deploy-token-14090219"
   secrets:
     token: "" # TODO secret
@@ -11,8 +12,32 @@ coreService:
   name: core-service
   replicaCount: 1
   image:
-    repository: registry.gitlab.com/bakurevich.ivan/progressive/progressive-core
-    tag: "latest" #todo вроде бы опасно так писать
+    name: progressive-core
+    tag: latest #todo вроде бы опасно так писать
+    pullPolicy: Always # Kind сначала поищет локально, для прода поменяем на Always
+  ports:
+    containerPort: 8080 # Порт внутри самого приложения Spring Boot
+    servicePort: 8080   # Порт, по которому другие поды будут стучаться в core-service
+  env:
+    springProfilesActive: "k8s,no-security" #todo после успешного развертывания всех подов вернуть секьюрити
+
+discoveryService:
+  name: discovery-service
+  replicaCount: 1
+  image:
+    name: progressive-discovery
+    tag: latest
+    pullPolicy: Always
+  ports:
+    containerPort: 8761  # Внутренний порт Java-процесса Еврики
+    servicePort: 8761    # Порт сетевого интерфейса в кластере
+
+gatewayService:
+  name: gateway-service
+  replicaCount: 1
+  image:
+    name: progressive-gateway
+    tag: latest #todo вроде бы опасно так писать
     pullPolicy: Always # Kind сначала поищет локально, для прода поменяем на Always
   ports:
     containerPort: 8080 # Порт внутри самого приложения Spring Boot
