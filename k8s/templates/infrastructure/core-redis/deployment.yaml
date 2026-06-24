@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: core-redis
-          image: "{{ .Values.coreRedis.image.repository }}:{{ .Values.coreRedis.image.tag }}"
+          image: "{{ .Values.coreRedis.image.name }}:{{ .Values.coreRedis.image.tag }}"
           imagePullPolicy: {{ .Values.coreRedis.image.pullPolicy }}
           ports:
             - containerPort: {{ .Values.coreRedis.containerPort }}

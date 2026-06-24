@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.keycloakPostgres.name }}-deployment
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: {{ .Values.keycloakPostgres.name }}
+spec:
+  replicas: {{ .Values.keycloakPostgres.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Values.keycloakPostgres.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.keycloakPostgres.name }}
+    spec:
+      containers:
+        - name: core-postgres
+          image: "{{ .Values.keycloakPostgres.image.name }}:{{ .Values.keycloakPostgres.image.tag }}"
+          ports:
+            - containerPort: {{ .Values.keycloakPostgres.containerPort }}
+          env:
+            # 1. Имя базы берем из ConfigMap
+            - name: POSTGRES_DB
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ .Values.keycloakPostgres.name }}-config
+                  key: POSTGRES_DB
+            # 2. Логин берем из ConfigMap
+            - name: POSTGRES_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ .Values.keycloakPostgres.name }}-config
+                  key: POSTGRES_USER
+            # 3. Пароль берем из Secret
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.keycloakPostgres.name }}-secret
+                  key: POSTGRES_PASSWORD

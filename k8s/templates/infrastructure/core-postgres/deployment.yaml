@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: core-postgres
-          image: "{{ .Values.corePostgres.image.repository }}:{{ .Values.corePostgres.image.tag }}"
+          image: "{{ .Values.corePostgres.image.name }}:{{ .Values.corePostgres.image.tag }}"
           ports:
             - containerPort: {{ .Values.corePostgres.containerPort }}
           env:

@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.keycloakPostgres.name }}
+  namespace: {{ .Values.namespace }}
+spec:
+  selector:
+    app: {{ .Values.keycloakPostgres.name }}
+  ports:
+    - protocol: TCP
+      port: {{ .Values.keycloakPostgres.servicePort }}
+      targetPort: {{ .Values.keycloakPostgres.containerPort }}
