@@ -9,3 +9,6 @@ spring:
         role: progressive-role   # Имя роли, которую мы настроим в Vault
         # Путь к системному токену, который Kubernetes сам автоматически подложит внутрь контейнера
         service-account-token-file: /var/run/secrets/kubernetes.io/serviceaccount/token
+      kv:
+        enabled: true
+        backend: secret
