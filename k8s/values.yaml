@@ -137,3 +137,4 @@ vault:
     servicePort: 8200
   secrets:
     rootToken: "" # --set keycloakPostgres.secrets.rootToken="..."
+    unsealKey: "" # --set keycloakPostgres.secrets.unsealKey="..."
