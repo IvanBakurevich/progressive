@@ -5,7 +5,7 @@ registry:
   imagePath: bakurevich.ivan/progressive
   username: "gitlab+deploy-token-14090219"
   secrets:
-    token: "" # TODO secret
+    token: "" # --set registry.secrets.token="..."
 
 #===SERVICES===
 coreService:
@@ -13,8 +13,8 @@ coreService:
   replicaCount: 1
   image:
     name: progressive-core
-    tag: latest #todo вроде бы опасно так писать
-    pullPolicy: Always # Kind сначала поищет локально, для прода поменяем на Always
+    tag: latest #todo правильно ли брать всегда последнюю?
+    pullPolicy: Always
   ports:
     containerPort: 8080 # Порт внутри самого приложения Spring Boot
     servicePort: 8080   # Порт, по которому другие поды будут стучаться в core-service
@@ -79,10 +79,10 @@ corePostgres:
   ports:
     containerPort: 5432
     servicePort: 5432
-  dbName: "progressive_core"#todo variables еще вообще не смотрел это
+  dbName: "progressive_core"
   dbUser: "postgres"
   secrets:
-    password: "postgres" # TODO secret
+    password: "" # --set corePostgres.secrets.password="..."
 
 swaggerAggregatorRedis:
   name: swagger-aggregator-redis
@@ -105,10 +105,10 @@ keycloak:
   ports:
     containerPort: 8080
     servicePort: 8080
-  adminUser: "admin"                      # 💡 Вместо KEYCLOAK_ADMIN_USER
-  adminPassword: "admin"          # 💡 Вместо KEYCLOAK_ADMIN_PASSWORD
+  adminUser: "admin"
+  adminPassword: "admin"
   secrets:
-    clientSecret: "" # TODO secret 💡 ОСТАВЛЯЕМ ПУСТЫМ! Будем прокидывать через --set keycloakService.secrets.clientSecret="..."
+    clientSecret: "" # --set keycloak.secrets.clientSecret="..."
 
 keycloakPostgres:
   name: keycloak-postgres
@@ -123,7 +123,7 @@ keycloakPostgres:
   dbName: "progressive_auth"
   dbUser: "postgres"
   secrets:
-    password: "postgres" # TODO secret
+    password: "" # --set keycloakPostgres.secrets.password="..."
 
 vault:
   name: vault
@@ -136,4 +136,4 @@ vault:
     containerPort: 8200
     servicePort: 8200
   secret:
-    rootToken: "my-root-token" # TODO secret
+    password: "" # --set keycloakPostgres.secrets.password="..."
