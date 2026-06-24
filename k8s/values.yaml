@@ -68,9 +68,17 @@ corePostgres:
   secrets:
     password: "postgres" # TODO secret
 
-# 💡 Наш будущий блок Кейклока, где теперь централизованно хранится его секрет!
 keycloak:
   name: keycloak
+  replicaCount: 1
+  image:
+    name: quay.io/keycloak/keycloak
+    tag: 26.0.0
+    pullPolicy: IfNotPresent
+  containerPort: 8080
+  servicePort: 8080
+  adminUser: "admin"                      # 💡 Вместо KEYCLOAK_ADMIN_USER
+  adminPassword: "admin"          # 💡 Вместо KEYCLOAK_ADMIN_PASSWORD
   secrets:
     clientSecret: "" # TODO secret 💡 ОСТАВЛЯЕМ ПУСТЫМ! Будем прокидывать через --set keycloakService.secrets.clientSecret="..."
 
@@ -83,7 +91,7 @@ keycloakPostgres:
     pullPolicy: IfNotPresent
   containerPort: 5432
   servicePort: 5432
-  dbName: "progressive_auth"#todo variables еще вообще не смотрел это
+  dbName: "progressive_auth"
   dbUser: "postgres"
   secrets:
     password: "postgres" # TODO secret
