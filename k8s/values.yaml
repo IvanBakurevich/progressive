@@ -37,13 +37,11 @@ gatewayService:
   replicaCount: 1
   image:
     name: progressive-gateway
-    tag: latest #todo вроде бы опасно так писать
-    pullPolicy: Always # Kind сначала поищет локально, для прода поменяем на Always
+    tag: latest
+    pullPolicy: Always
   ports:
-    containerPort: 8080 # Порт внутри самого приложения Spring Boot
-    servicePort: 8080   # Порт, по которому другие поды будут стучаться в core-service
-  env:
-    springProfilesActive: "k8s,no-security"
+    containerPort: 8080
+    servicePort: 8080
 
 #===INFRASTRUCTURE===
 coreRedis:
@@ -69,6 +67,13 @@ corePostgres:
   dbUser: "postgres"
   secrets:
     password: "postgres" # TODO secret
+
+# 💡 Наш будущий блок Кейклока, где теперь централизованно хранится его секрет!
+keycloak:
+  name: keycloak
+  secrets:
+    clientSecret: "" # TODO secret 💡 ОСТАВЛЯЕМ ПУСТЫМ! Будем прокидывать через --set keycloakService.secrets.clientSecret="..."
+
 
 vault:
   name: vault

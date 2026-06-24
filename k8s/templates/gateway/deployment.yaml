@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.gatewayService.name }}-deployment
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: {{ .Values.gatewayService.name }}
+spec:
+  replicas: {{ .Values.gatewayService.replicaCount | default 1 }}
+  selector:
+    matchLabels:
+      app: {{ .Values.gatewayService.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.gatewayService.name }}
+    spec:
+      serviceAccountName: progressive-sa
+      containers:
+        - name: gateway-service
+          image: {{ printf "%s/%s/%s:%s" .Values.registry.server .Values.registry.imagePath .Values.gatewayService.image.name .Values.gatewayService.image.tag | quote }}
+          imagePullPolicy: {{ .Values.gatewayService.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.gatewayService.ports.containerPort }}
+          env:
+            - name: DISCOVERY_SERVER_URL
+              value: "http://{{ .Values.discoveryService.name }}:{{ .Values.discoveryService.ports.servicePort }}"
+
+            # 2. 💡 ОБЪЕДИНЯЕМ URL: Пока в коде две переменные, пишем в них один и тот же внутренний адрес кластера
+            - name: KEYCLOAK_INTERNAL_URL
+              value: "http://{{ .Values.keycloak.name }}:8080"
+            - name: KEYCLOAK_BROWSER_URL
+              value: "http://{{ .Values.keycloak.name }}:8080"
+
+            - name: KEYCLOAK_CLIENT_SECRET
+              value: {{ .Values.keycloak.secrets.clientSecret | quote }}
