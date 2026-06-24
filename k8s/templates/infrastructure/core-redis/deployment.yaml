@@ -20,4 +20,4 @@ spec:
           image: "{{ .Values.coreRedis.image.name }}:{{ .Values.coreRedis.image.tag }}"
           imagePullPolicy: {{ .Values.coreRedis.image.pullPolicy }}
           ports:
-            - containerPort: {{ .Values.coreRedis.containerPort }}
+            - containerPort: {{ .Values.coreRedis.ports.containerPort }}

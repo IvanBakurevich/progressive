@@ -51,8 +51,9 @@ coreRedis:
     name: redis
     tag: 7-alpine
     pullPolicy: IfNotPresent
-  containerPort: 6379 # Порт внутри самого приложения Spring Boot
-  servicePort: 6379   # Порт, по которому другие поды будут стучаться в core-redis
+  ports:
+    containerPort: 6379 # Порт внутри самого приложения Spring Boot
+    servicePort: 6379   # Порт, по которому другие поды будут стучаться в core-redis
 
 corePostgres:
   name: core-postgres
@@ -61,12 +62,24 @@ corePostgres:
     name: postgres
     tag: 16
     pullPolicy: IfNotPresent
-  containerPort: 5432
-  servicePort: 5432
+  ports:
+    containerPort: 5432
+    servicePort: 5432
   dbName: "progressive_core"#todo variables еще вообще не смотрел это
   dbUser: "postgres"
   secrets:
     password: "postgres" # TODO secret
+
+swaggerAggregatorRedis:
+  name: swagger-aggregator-redis
+  replicaCount: 1
+  image:
+    name: redis
+    tag: 7-alpine
+    pullPolicy: IfNotPresent
+  ports:
+    containerPort: 6379  # Родной порт процесса Redis
+    servicePort: 6379    # Сетевой порт внутри кластера
 
 keycloak:
   name: keycloak
@@ -75,8 +88,9 @@ keycloak:
     name: quay.io/keycloak/keycloak
     tag: 26.0.0
     pullPolicy: IfNotPresent
-  containerPort: 8080
-  servicePort: 8080
+  ports:
+    containerPort: 8080
+    servicePort: 8080
   adminUser: "admin"                      # 💡 Вместо KEYCLOAK_ADMIN_USER
   adminPassword: "admin"          # 💡 Вместо KEYCLOAK_ADMIN_PASSWORD
   secrets:
@@ -89,8 +103,9 @@ keycloakPostgres:
     name: postgres
     tag: 16
     pullPolicy: IfNotPresent
-  containerPort: 5432
-  servicePort: 5432
+  ports:
+    containerPort: 5432
+    servicePort: 5432
   dbName: "progressive_auth"
   dbUser: "postgres"
   secrets:
@@ -103,7 +118,8 @@ vault:
     name: hashicorp/vault
     tag: 1.15.2
     pullPolicy: IfNotPresent
-  containerPort: 8200
-  servicePort: 8200
+  ports:
+    containerPort: 8200
+    servicePort: 8200
   secret:
     rootToken: "my-root-token" # TODO secret

@@ -8,5 +8,5 @@ spec:
     app: {{ .Values.coreRedis.name }}
   ports:
     - protocol: TCP
-      port: {{ .Values.coreRedis.servicePort }}
-      targetPort: {{ .Values.coreRedis.containerPort }}
+      port: {{ .Values.coreRedis.ports.servicePort }}
+      targetPort: {{ .Values.coreRedis.ports.containerPort }}

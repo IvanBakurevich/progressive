@@ -19,7 +19,7 @@ spec:
         - name: core-postgres
           image: "{{ .Values.corePostgres.image.name }}:{{ .Values.corePostgres.image.tag }}"
           ports:
-            - containerPort: {{ .Values.corePostgres.containerPort }}
+            - containerPort: {{ .Values.corePostgres.ports.containerPort }}
           env:
             # 1. Имя базы берем из ConfigMap
             - name: POSTGRES_DB

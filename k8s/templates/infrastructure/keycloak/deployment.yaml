@@ -22,7 +22,7 @@ spec:
           # 💡 Команда запуска из docker-compose
           args: ["start-dev", "--import-realm"]
           ports:
-            - containerPort: {{ .Values.keycloak.containerPort }}
+            - containerPort: {{ .Values.keycloak.ports.containerPort }}
           env:
             # Логин и пароль админа Кейклока
             - name: KC_BOOTSTRAP_ADMIN_USERNAME

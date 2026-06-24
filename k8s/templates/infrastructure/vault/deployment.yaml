@@ -20,10 +20,10 @@ spec:
         - name: vault
           image: "{{ .Values.vault.image.name }}:{{ .Values.vault.image.tag }}"
           ports:
-            - containerPort: {{ .Values.vault.containerPort }}
+            - containerPort: {{ .Values.vault.ports.containerPort }}
           env:
             # Настройки для запуска легковесного Vault в памяти для DEV-среды
             - name: VAULT_DEV_ROOT_TOKEN_ID
               value: {{ .Values.vault.secret.rootToken | quote }}
             - name: VAULT_DEV_LISTEN_ADDRESS
-              value: "0.0.0.0:{{ .Values.vault.containerPort }}"
+              value: "0.0.0.0:{{ .Values.vault.ports.containerPort }}"
