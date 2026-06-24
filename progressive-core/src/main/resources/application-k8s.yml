@@ -1,4 +1,6 @@
 spring:
+  config:
+    import: "vault://"
   cloud:
     vault:
       host: vault               # Сетевое имя сервиса Vault внутри нашего кластера Kind
