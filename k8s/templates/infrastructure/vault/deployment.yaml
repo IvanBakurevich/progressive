@@ -19,11 +19,22 @@ spec:
       containers:
         - name: vault
           image: "{{ .Values.vault.image.name }}:{{ .Values.vault.image.tag }}"
+          imagePullPolicy: {{ .Values.vault.image.pullPolicy }}
+          command: [ "vault", "server", "-config=/vault/config/local.json" ]
           ports:
             - containerPort: {{ .Values.vault.ports.containerPort }}
           env:
-            # Настройки для запуска легковесного Vault в памяти для DEV-среды
-            - name: VAULT_DEV_ROOT_TOKEN_ID
-              value: {{ .Values.vault.secret.rootToken | quote }}
-            - name: VAULT_DEV_LISTEN_ADDRESS
-              value: "0.0.0.0:{{ .Values.vault.ports.containerPort }}"
+            - name: VAULT_ADDR
+              value: "http://127.0.0.1:{{ .Values.vault.ports.containerPort }}"
+          volumeMounts:
+            - name: vault-data
+              mountPath: /vault/file
+            - name: vault-config
+              mountPath: /vault/config
+      volumes:
+        - name: vault-data
+          persistentVolumeClaim:
+            claimName: {{ .Values.vault.name }}-pvc
+        - name: vault-config
+          configMap:
+            name: vault-server-config

@@ -6,7 +6,7 @@ registry:
   username: "gitlab+deploy-token-14090219"
   secrets:
     token: "" # --set registry.secrets.token="..."
-
+#TODO команды самого кластера? как к нему я подключался или создавал в ридмик
 #===SERVICES===
 coreService:
   name: core-service
@@ -135,5 +135,5 @@ vault:
   ports:
     containerPort: 8200
     servicePort: 8200
-  secret:
-    password: "" # --set keycloakPostgres.secrets.password="..."
+  secrets:
+    rootToken: "" # --set keycloakPostgres.secrets.rootToken="..."

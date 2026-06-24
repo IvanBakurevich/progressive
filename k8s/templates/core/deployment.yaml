@@ -28,6 +28,12 @@ spec:
             - name: REDIS_HOST
               value: {{ .Values.coreRedis.name | quote }}
             - name: REDIS_PORT
-              value: {{ .Values.coreRedis.containerPort | quote }}
+              value: {{ .Values.coreRedis.ports.containerPort | quote }}
             - name: KEYCLOAK_URL
               value: "http://{{ .Values.keycloak.name }}:8080"
+            - name: SPRING_CLOUD_VAULT_AUTHENTICATION
+              value: "TOKEN"
+            - name: SPRING_CLOUD_VAULT_TOKEN
+              value: {{ .Values.vault.secrets.rootToken | quote }}
+            - name: DISCOVERY_SERVER_URL
+              value: "http://{{ .Values.discoveryService.name }}:{{ .Values.discoveryService.ports.servicePort }}"
