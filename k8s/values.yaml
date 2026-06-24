@@ -43,6 +43,20 @@ gatewayService:
     containerPort: 8080
     servicePort: 8080
 
+swaggerAggregatorService:
+  name: swagger-aggregator-service
+  replicaCount: 1
+  image:
+    name: progressive-swagger-aggregator
+    tag: latest
+    pullPolicy: Always
+  ports:
+    containerPort: 8080
+    servicePort: 8080
+  envConfig:
+    redisCacheTtl: "24h"
+
+
 #===INFRASTRUCTURE===
 coreRedis:
   name: core-redis

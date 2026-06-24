@@ -35,7 +35,7 @@ spec:
               value: "postgres"
             - name: KC_DB_URL
               # Ссылка на сервис нашей БД: jdbc:postgresql://keycloak-postgres:5432/progressive_auth
-              value: "jdbc:postgresql://{{ .Values.keycloakPostgres.name }}:{{ .Values.keycloakPostgres.containerPort }}/{{ .Values.keycloakPostgres.dbName }}"
+              value: "jdbc:postgresql://{{ .Values.keycloakPostgres.name }}:{{ .Values.keycloakPostgres.ports.containerPort }}/{{ .Values.keycloakPostgres.dbName }}"
             - name: KC_DB_USERNAME
               value: {{ .Values.keycloakPostgres.dbUser | quote }}
             - name: KC_DB_PASSWORD
