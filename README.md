@@ -63,7 +63,8 @@ helm upgrade --install progressive ./k8s \
   --set corePostgres.secrets.password="..." \
   --set keycloakPostgres.secrets.password="..." \
   --set keycloak.secrets.clientSecret="..." \
-  --set vault.secret.rootToken="..."
+  --set vault.secrets.rootToken="..." \
+  --set vault.secrets.unsealKey="..."
 ```
 
 ### 🔬 Полезные команды Helm (Отладка и Проверка)
@@ -154,3 +155,36 @@ chmod +x scripts/tunnel.sh
 ```
 
 ℹ️ *Скрипт работает независимо от перезапусков подов. Вы можете обновлять Java-код через Helm, туннели к сервисам не разорвутся.*
+
+## Управление локальным кластером (Kind)
+
+Для минимизации нагрузки на CPU и RAM в периоды простоя кластер можно останавливать. Благодаря настроенным PersistentVolumeClaims (PVC) состояние баз данных (PostgreSQL, Redis) и HashiCorp Vault полностью сохраняется.
+
+### Остановка кластера
+
+1. Завершить работу всех фоновых туннелей port-forward:
+```bash
+./scripts/tunnel.sh stop
+```
+
+2. Остановить управляющий контейнер кластера Kind:
+```bash
+docker stop progressive-cluster-control-plane
+```
+
+### Запуск кластера
+
+1. Запустить контейнер кластера:
+```bash
+docker start progressive-cluster-control-plane
+```
+
+2. Инициализировать проброс портов инфраструктурных сервисов (используя переменные портов из `.env`):
+```bash
+./scripts/tunnel.sh start vault core-postgres keycloak-postgres
+```
+
+3. В случае возникновения race condition (если Spring-сервисы инициализировались до завершения unseal в Vault и упали по таймауту), выполнить принудительный рестарт деплоймента приложения:
+```bash
+kubectl rollout restart deployment core-service-deployment
+```

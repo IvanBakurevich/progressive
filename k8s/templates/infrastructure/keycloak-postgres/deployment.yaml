@@ -20,6 +20,32 @@ spec:
           image: "{{ .Values.keycloakPostgres.image.name }}:{{ .Values.keycloakPostgres.image.tag }}"
           ports:
             - containerPort: {{ .Values.keycloakPostgres.ports.containerPort }}
+          volumeMounts:
+            - name: auth-postgres-data
+              mountPath: /var/lib/postgresql/data
+          # Проверяем готовность СУБД отвечать на запросы
+          readinessProbe:
+            exec:
+              command:
+                - "sh"
+                - "-c"
+                - "pg_isready -U {{ .Values.keycloakPostgres.dbUser }} -d {{ .Values.keycloakPostgres.dbName }}"
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 5
+
+          # Проверяем, что контейнер СУБД жив живым
+          livenessProbe:
+            exec:
+              command:
+                - "sh"
+                - "-c"
+                - "pg_isready -U {{ .Values.keycloakPostgres.dbUser }} -d {{ .Values.keycloakPostgres.dbName }}"
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
           env:
             # 1. Имя базы берем из ConfigMap
             - name: POSTGRES_DB
@@ -39,3 +65,7 @@ spec:
                 secretKeyRef:
                   name: {{ .Values.keycloakPostgres.name }}-secret
                   key: POSTGRES_PASSWORD
+      volumes:
+        - name: auth-postgres-data
+          persistentVolumeClaim:
+            claimName: {{ .Values.keycloakPostgres.name }}-pvc

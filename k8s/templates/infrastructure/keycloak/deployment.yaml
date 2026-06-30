@@ -15,6 +15,17 @@ spec:
       labels:
         app: {{ .Values.keycloak.name }}
     spec:
+      # todo расширенные права нужны только инит-контейнеру
+      serviceAccountName: infrastructure-startup-sa
+      initContainers:
+        - name: wait-for-keycloak-postgres-ready
+          image: "{{ .Values.utils.kubectl.image }}:{{ .Values.utils.kubectl.tag }}"
+          imagePullPolicy: {{ .Values.utils.kubectl.pullPolicy }}
+          command:
+            - "sh"
+            - "-c"
+            - |
+              kubectl wait --namespace={{ .Values.namespace }} --for=condition=Ready pod -l app={{ .Values.keycloakPostgres.name }} --timeout=120s
       containers:
         - name: keycloak
           image: "{{ .Values.keycloak.image.name }}:{{ .Values.keycloak.image.tag }}"

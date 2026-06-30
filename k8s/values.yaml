@@ -6,7 +6,7 @@ registry:
   username: "gitlab+deploy-token-14090219"
   secrets:
     token: "" # --set registry.secrets.token="..."
-#TODO команды самого кластера? как к нему я подключался или создавал в ридмик
+
 #===SERVICES===
 coreService:
   name: core-service
@@ -138,3 +138,10 @@ vault:
   secrets:
     rootToken: "" # --set keycloakPostgres.secrets.rootToken="..."
     unsealKey: "" # --set keycloakPostgres.secrets.unsealKey="..."
+
+#=== GLOBAL & UTILS ===
+utils:
+  kubectl:
+    image: alpine/kubectl
+    tag: 1.36.1
+    pullPolicy: IfNotPresent

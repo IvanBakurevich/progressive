@@ -15,7 +15,6 @@ spec:
       labels:
         app: {{ .Values.vault.name }}
     spec:
-      serviceAccountName: vault-sa
       containers:
         - name: vault
           image: "{{ .Values.vault.image.name }}:{{ .Values.vault.image.tag }}"

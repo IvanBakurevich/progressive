@@ -20,6 +20,9 @@ spec:
           image: "{{ .Values.corePostgres.image.name }}:{{ .Values.corePostgres.image.tag }}"
           ports:
             - containerPort: {{ .Values.corePostgres.ports.containerPort }}
+          volumeMounts:
+            - name: postgres-data
+              mountPath: /var/lib/postgresql/data
           env:
             # 1. Имя базы берем из ConfigMap
             - name: POSTGRES_DB
@@ -39,3 +42,7 @@ spec:
                 secretKeyRef:
                   name: {{ .Values.corePostgres.name }}-secret
                   key: POSTGRES_PASSWORD
+      volumes:
+        - name: postgres-data
+          persistentVolumeClaim:
+            claimName: {{ .Values.corePostgres.name }}-pvc

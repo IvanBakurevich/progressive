@@ -19,7 +19,7 @@ spec:
       containers:
         - name: core-service
           image: {{ printf "%s/%s/%s:%s" .Values.registry.server .Values.registry.imagePath .Values.coreService.image.name .Values.coreService.image.tag | quote }}
-          imagePullPolicy: {{ .Values.coreService.image.pullPolicy | default "IfNotPresent" }}
+          imagePullPolicy: {{ .Values.coreService.image.pullPolicy }}
           ports:
             - containerPort: {{ .Values.coreService.ports.containerPort | default 8080 }}
           env:
