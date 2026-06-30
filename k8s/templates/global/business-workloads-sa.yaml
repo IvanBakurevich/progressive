@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: ServiceAccount
 metadata:
-  name: progressive-sa
+  name: business-workloads-sa
   namespace: {{ .Values.namespace }}
 imagePullSecrets:
   - name: gitlab-registry-credentials

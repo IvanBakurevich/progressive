@@ -15,7 +15,7 @@ spec:
       labels:
         app: {{ .Values.discoveryService.name }}
     spec:
-      serviceAccountName: progressive-sa
+      serviceAccountName: business-workloads-sa
       containers:
         - name: discovery-server
           image: {{ printf "%s/%s/%s:%s" .Values.registry.server .Values.registry.imagePath .Values.discoveryService.image.name .Values.discoveryService.image.tag | quote }}

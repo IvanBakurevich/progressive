@@ -16,7 +16,7 @@ spec:
         app: {{ .Values.keycloak.name }}
     spec:
       # todo расширенные права нужны только инит-контейнеру
-      serviceAccountName: infrastructure-startup-sa
+      serviceAccountName: infra-workloads-sa
       initContainers:
         - name: wait-for-keycloak-postgres-ready
           image: "{{ .Values.utils.kubectl.image }}:{{ .Values.utils.kubectl.tag }}"
