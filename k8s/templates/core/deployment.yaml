@@ -17,6 +17,14 @@ spec:
     spec:
       serviceAccountName: business-workloads-sa
       initContainers:
+        - name: wait-for-vault-ready
+          image: "{{ .Values.utils.kubectl.image }}:{{ .Values.utils.kubectl.tag }}"
+          imagePullPolicy: {{ .Values.utils.kubectl.pullPolicy }}
+          command:
+            - "sh"
+            - "-c"
+            - |
+              kubectl wait --namespace={{ .Values.namespace }} --for=condition=Ready pod -l app={{ .Values.vault.name }} --timeout=120s
         - name: wait-for-core-postgres-ready
           image: "{{ .Values.utils.kubectl.image }}:{{ .Values.utils.kubectl.tag }}"
           imagePullPolicy: {{ .Values.utils.kubectl.pullPolicy }}
@@ -33,6 +41,16 @@ spec:
             - "-c"
             - |
               kubectl wait --namespace={{ .Values.namespace }} --for=condition=Ready pod -l app={{ .Values.coreRedis.name }} --timeout=120s
+        - name: wait-for-keycloak-ready
+          image: "{{ .Values.utils.alpine.image }}:{{ .Values.utils.alpine.tag }}"
+          imagePullPolicy: {{ .Values.utils.alpine.pullPolicy }}
+          command:
+            - "sh"
+            - "-c"
+            - |
+              until wget --no-verbose -T 1 -t 1 --spider http://{{ .Values.keycloak.name }}:9000/health/ready; do
+                sleep 1
+              done
       containers:
         - name: core-service
           image: {{ printf "%s/%s/%s:%s" .Values.registry.server .Values.registry.imagePath .Values.coreService.image.name .Values.coreService.image.tag | quote }}
