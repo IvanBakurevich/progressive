@@ -36,7 +36,8 @@ core-integration-test:
   script:
     - ./gradlew :${MODULE_NAME}:integrationTest
 
-core-docker-publish:
-  extends:
-    - .build-docker-image-template
-    - .core-vars
+core-docker-publish-dev:
+  extends: [.build-docker-image-template, .core-vars, .rules-publish-dev]
+
+core-docker-publish-feature:
+  extends: [.build-docker-image-template, .core-vars, .rules-publish-feature]

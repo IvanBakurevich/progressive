@@ -2,7 +2,8 @@
   variables:
     MODULE_NAME: "progressive-discovery"
 
-discovery-docker-publish:
-  extends:
-    - .build-docker-image-template
-    - .discovery-vars
+discovery-docker-publish-dev:
+  extends: [.build-docker-image-template, .discovery-vars, .rules-publish-dev]
+
+discovery-docker-publish-feature:
+  extends: [.build-docker-image-template, .discovery-vars, .rules-publish-feature]

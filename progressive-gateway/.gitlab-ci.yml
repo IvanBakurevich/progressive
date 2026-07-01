@@ -2,7 +2,8 @@
   variables:
     MODULE_NAME: "progressive-gateway"
 
-gateway-docker-publish:
-  extends:
-    - .build-docker-image-template
-    - .gateway-vars
+gateway-docker-publish-dev:
+  extends: [.build-docker-image-template, .gateway-vars, .rules-publish-dev]
+
+gateway-docker-publish-feature:
+  extends: [.build-docker-image-template, .gateway-vars, .rules-publish-feature]
