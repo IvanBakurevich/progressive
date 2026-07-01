@@ -7,6 +7,12 @@ spec:
   selector:
     app: {{ .Values.keycloak.name }}
   ports:
-    - protocol: TCP
+    - name: http
+      protocol: TCP
       port: {{ .Values.keycloak.ports.servicePort }}
       targetPort: {{ .Values.keycloak.ports.containerPort }}
+
+    - name: management
+      protocol: TCP
+      port: 9000
+      targetPort: 9000

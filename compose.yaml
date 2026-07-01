@@ -57,8 +57,6 @@ services:
     depends_on:
       db-core:
         condition: service_healthy
-      discovery-server:
-        condition: service_healthy
       core-redis:
         condition: service_healthy
     networks:
@@ -116,8 +114,6 @@ services:
       - REDIS_PORT=${REDIS_SWAGGER_AGGREGATOR_PORT}
     depends_on:
       swagger-aggregator-redis:
-        condition: service_healthy
-      discovery-server:
         condition: service_healthy
     networks:
       - progressive-net

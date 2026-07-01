@@ -23,6 +23,26 @@ spec:
           volumeMounts:
             - name: postgres-data
               mountPath: /var/lib/postgresql/data
+          readinessProbe:
+            exec:
+              command:
+                - "sh"
+                - "-c"
+                - "pg_isready -U {{ .Values.corePostgres.dbUser }} -d {{ .Values.corePostgres.dbName }}"
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            exec:
+              command:
+                - "sh"
+                - "-c"
+                - "pg_isready -U {{ .Values.corePostgres.dbUser }} -d {{ .Values.corePostgres.dbName }}"
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
           env:
             # 1. Имя базы берем из ConfigMap
             - name: POSTGRES_DB

@@ -16,12 +16,39 @@ spec:
         app: {{ .Values.gatewayService.name }}
     spec:
       serviceAccountName: business-workloads-sa
+      initContainers:
+        - name: wait-for-keycloak-ready
+          image: "{{ .Values.utils.alpine.image }}:{{ .Values.utils.alpine.tag }}"
+          imagePullPolicy: {{ .Values.utils.alpine.pullPolicy }}
+          command:
+            - "sh"
+            - "-c"
+            - |
+              until wget --no-verbose --tries=1 --spider http://{{ .Values.keycloak.name }}:9000/health/ready; do
+                sleep 1
+              done
       containers:
         - name: gateway-service
           image: {{ printf "%s/%s/%s:%s" .Values.registry.server .Values.registry.imagePath .Values.gatewayService.image.name .Values.gatewayService.image.tag | quote }}
           imagePullPolicy: {{ .Values.gatewayService.image.pullPolicy }}
           ports:
             - containerPort: {{ .Values.gatewayService.ports.containerPort }}
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: {{ .Values.gatewayService.ports.containerPort }}
+            initialDelaySeconds: 15
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: {{ .Values.gatewayService.ports.containerPort }}
+            initialDelaySeconds: 25
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
           env:
             - name: DISCOVERY_SERVER_URL
               value: "http://{{ .Values.discoveryService.name }}:{{ .Values.discoveryService.ports.servicePort }}"

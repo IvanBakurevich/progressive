@@ -16,12 +16,37 @@ spec:
         app: {{ .Values.swaggerAggregatorService.name }}
     spec:
       serviceAccountName: business-workloads-sa
+      initContainers:
+        - name: wait-for-swagger-redis-ready
+          image: "{{ .Values.utils.kubectl.image }}:{{ .Values.utils.kubectl.tag }}"
+          imagePullPolicy: {{ .Values.utils.kubectl.pullPolicy }}
+          command:
+            - "sh"
+            - "-c"
+            - |
+              kubectl wait --namespace={{ .Values.namespace }} --for=condition=Ready pod -l app={{ .Values.swaggerAggregatorRedis.name }} --timeout=120s
       containers:
         - name: swagger-aggregator-service
           image: {{ printf "%s/%s/%s:%s" .Values.registry.server .Values.registry.imagePath .Values.swaggerAggregatorService.image.name .Values.swaggerAggregatorService.image.tag | quote }}
           imagePullPolicy: {{ .Values.swaggerAggregatorService.image.pullPolicy }}
           ports:
             - containerPort: {{ .Values.swaggerAggregatorService.ports.containerPort }}
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: {{ .Values.swaggerAggregatorService.ports.containerPort }}
+            initialDelaySeconds: 15
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: {{ .Values.swaggerAggregatorService.ports.containerPort }}
+            initialDelaySeconds: 25
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
           env:
             # Связываем с Еврикой по её имени из values через $
             - name: DISCOVERY_SERVER_URL

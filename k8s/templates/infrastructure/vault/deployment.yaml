@@ -22,6 +22,23 @@ spec:
           command: [ "vault", "server", "-config=/vault/config/local.json" ]
           ports:
             - containerPort: {{ .Values.vault.ports.containerPort }}
+          readinessProbe:
+            httpGet:
+              # Магия флага: возвращаем 200 даже в состоянии Sealed, чтобы сайдкар успел сделать unseal
+              path: /v1/sys/health?sealedcode=200
+              port: {{ .Values.vault.ports.containerPort }}
+            initialDelaySeconds: 2
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /v1/sys/health?standbycode=200&sealedcode=200
+              port: {{ .Values.vault.ports.containerPort }}
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 5
           env:
             - name: VAULT_ADDR
               value: "http://127.0.0.1:{{ .Values.vault.ports.containerPort }}"
