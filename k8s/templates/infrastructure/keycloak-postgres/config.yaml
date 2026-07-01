@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.keycloakPostgres.name }}-config
+  namespace: {{ .Values.namespace }}
+data:
+  POSTGRES_DB: {{ .Values.keycloakPostgres.dbName | quote }}
+  POSTGRES_USER: {{ .Values.keycloakPostgres.dbUser | quote }}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ .Values.keycloakPostgres.name }}-secret
+  namespace: {{ .Values.namespace }}
+type: Opaque
+data:
+  POSTGRES_PASSWORD: {{ .Values.keycloakPostgres.secrets.password | b64enc }}

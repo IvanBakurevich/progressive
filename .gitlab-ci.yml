@@ -2,8 +2,8 @@ image: eclipse-temurin:25-jdk
 
 stages:
   - test
-  - build
   - lint
+  - publish
   - deploy
 
 cache:
@@ -49,15 +49,38 @@ include:
       when: manual
       allow_failure: true
 
-# Шаблон 3: Строго сборка JAR (только внутри MR на master dev)
-.rules-build-jar:
+.rules-sonar-scan:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "master" || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev")'
       when: always
 
+.rules-publish-and-lint:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "master" || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev")'
+      when: always
+
+.build-docker-image-template:
+  stage: publish
+  extends: .rules-publish-and-lint
+  script:
+    - echo "Logging into GitLab Container Registry..."
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+
+    - echo "Building multi-stage Docker image for :${MODULE_NAME}..."
+    # Собираем образ по вашему Dockerfile. Контекстом сборки является КОРЕНЬ проекта (.),
+    # чтобы Dockerfile мог скопировать файлы gradle и settings
+    - docker build -f ${MODULE_NAME}/Dockerfile 
+        -t $CI_REGISTRY_IMAGE/${MODULE_NAME}:${CI_COMMIT_SHORT_SHA}
+        -t $CI_REGISTRY_IMAGE/${MODULE_NAME}:latest .
+
+    - echo "Pushing image to GitLab Registry..."
+    - docker push $CI_REGISTRY_IMAGE/${MODULE_NAME}:${CI_COMMIT_SHORT_SHA}
+    - docker push $CI_REGISTRY_IMAGE/${MODULE_NAME}:latest
+
+
 sonar-scan:
   stage: lint
-  extends: .rules-build-jar #todo sonar зависит от условия build-jar. Сгруппировать условия более логически правильно
+  extends: .rules-sonar-scan #todo Сгруппировать условия более логически правильно
   variables:
     GIT_DEPTH: "0"                               # Скачиваем всю историю гита, чтобы сонар видел авторов багов
     SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"   # Переносим кэш сонара внутрь папки проекта для GitLab

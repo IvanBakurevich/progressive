@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.discoveryService.name }}-deployment
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: {{ .Values.discoveryService.name }}
+spec:
+  replicas: {{ .Values.discoveryService.replicaCount | default 1 }}
+  selector:
+    matchLabels:
+      app: {{ .Values.discoveryService.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.discoveryService.name }}
+    spec:
+      serviceAccountName: business-workloads-sa
+      containers:
+        - name: discovery-server
+          image: {{ printf "%s/%s/%s:%s" .Values.registry.server .Values.registry.imagePath .Values.discoveryService.image.name .Values.discoveryService.image.tag | quote }}
+          imagePullPolicy: {{ .Values.discoveryService.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.discoveryService.ports.containerPort }}
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: {{ .Values.discoveryService.ports.containerPort }}
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: {{ .Values.discoveryService.ports.containerPort }}
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          env:
+            # 💡 Нативно перекрываем eureka.instance.hostname
+            - name: EUREKA_INSTANCE_HOSTNAME
+              value: {{ .Values.discoveryService.name | quote }}
+
+            # 💡 Динамически собираем и перекрываем eureka.client.serviceUrl.defaultZone
+            # Итоговый URL: http://discovery-server:8761/eureka/
+            - name: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+              value: "http://{{ .Values.discoveryService.name }}:{{ .Values.discoveryService.ports.servicePort }}/eureka/"

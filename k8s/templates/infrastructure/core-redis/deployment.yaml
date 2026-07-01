@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.coreRedis.name }}-deployment
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: {{ .Values.coreRedis.name }}
+spec:
+  replicas: {{ .Values.coreRedis.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Values.coreRedis.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.coreRedis.name }}
+    spec:
+      serviceAccountName: infra-databases-sa
+      containers:
+        - name: core-redis
+          image: "{{ .Values.coreRedis.image.name }}:{{ .Values.coreRedis.image.tag }}"
+          imagePullPolicy: {{ .Values.coreRedis.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.coreRedis.ports.containerPort }}
+          readinessProbe:
+            exec:
+              command:
+                - "redis-cli"
+                - "ping"
+            initialDelaySeconds: 3
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+
+          livenessProbe:
+            exec:
+              command:
+                - "redis-cli"
+                - "ping"
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3

@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.corePostgres.name }}-config
+  namespace: {{ .Values.namespace }}
+data:
+  POSTGRES_DB: {{ .Values.corePostgres.dbName | quote }}
+  POSTGRES_USER: {{ .Values.corePostgres.dbUser | quote }}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ .Values.corePostgres.name }}-secret
+  namespace: {{ .Values.namespace }}
+type: Opaque
+data:
+  POSTGRES_PASSWORD: {{ .Values.corePostgres.secrets.password | b64enc }}

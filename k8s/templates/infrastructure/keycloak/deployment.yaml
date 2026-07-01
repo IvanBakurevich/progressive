@@ -1,0 +1,90 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.keycloak.name }}-deployment
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: {{ .Values.keycloak.name }}
+spec:
+  replicas: {{ .Values.keycloak.replicaCount | default 1 }}
+  selector:
+    matchLabels:
+      app: {{ .Values.keycloak.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.keycloak.name }}
+    spec:
+      # todo расширенные права нужны только инит-контейнеру
+      serviceAccountName: infra-workloads-sa
+      initContainers:
+        - name: wait-for-keycloak-postgres-ready
+          image: "{{ .Values.utils.kubectl.image }}:{{ .Values.utils.kubectl.tag }}"
+          imagePullPolicy: {{ .Values.utils.kubectl.pullPolicy }}
+          command:
+            - "sh"
+            - "-c"
+            - |
+              kubectl wait --namespace={{ .Values.namespace }} --for=condition=Ready pod -l app={{ .Values.keycloakPostgres.name }} --timeout=120s
+      containers:
+        - name: keycloak
+          image: "{{ .Values.keycloak.image.name }}:{{ .Values.keycloak.image.tag }}"
+          imagePullPolicy: {{ .Values.keycloak.image.pullPolicy }}
+          # 💡 Команда запуска из docker-compose
+          args: ["start-dev", "--import-realm"]
+          ports:
+            - containerPort: {{ .Values.keycloak.ports.containerPort }}
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 9000
+            initialDelaySeconds: 15
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 9000
+            initialDelaySeconds: 25
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          env:
+            # Логин и пароль админа Кейклока
+            - name: KC_BOOTSTRAP_ADMIN_USERNAME
+              value: {{ .Values.keycloak.adminUser | quote }}
+            - name: KC_BOOTSTRAP_ADMIN_PASSWORD
+              value: {{ .Values.keycloak.adminPassword | quote }}
+
+            # Настройки подключения к нашей базе keycloak-postgres
+            - name: KC_DB
+              value: "postgres"
+            - name: KC_DB_URL
+              # Ссылка на сервис нашей БД: jdbc:postgresql://keycloak-postgres:5432/progressive_auth
+              value: "jdbc:postgresql://{{ .Values.keycloakPostgres.name }}:{{ .Values.keycloakPostgres.ports.containerPort }}/{{ .Values.keycloakPostgres.dbName }}"
+            - name: KC_DB_USERNAME
+              value: {{ .Values.keycloakPostgres.dbUser | quote }}
+            - name: KC_DB_PASSWORD
+              value: {{ .Values.keycloakPostgres.secrets.password | quote }}
+
+            # Системные переменные из компоуза
+            - name: KC_HEALTH_ENABLED
+              value: "true"
+            # 💡 Разрешаем management-интерфейсу принимать подключения со всей сети кластера
+            - name: KC_HTTP_MANAGEMENT_BIND_ADDRESS
+              value: "0.0.0.0"
+            - name: JAVA_OPTS_APPEND
+              value: "-Dkeycloak.migration.replace-placeholders=true"
+            - name: KEYCLOAK_CLIENT_SECRET
+              value: {{ .Values.keycloak.secrets.clientSecret | quote }}
+          volumeMounts:
+            # 💡 МОНТИРУЕМ ФАЙЛ: Подкладываем наш ConfigMap как файл в нужную Кейклоку папку
+            - name: realm-volume
+              mountPath: /opt/keycloak/data/import/realm.json
+              subPath: realm.json
+              readOnly: true
+      volumes:
+        - name: realm-volume
+          configMap:
+            name: {{ .Values.keycloak.name }}-realm-config

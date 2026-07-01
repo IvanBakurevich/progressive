@@ -36,15 +36,7 @@ core-integration-test:
   script:
     - ./gradlew :${MODULE_NAME}:integrationTest
 
-core-build:
-  stage: build
+core-docker-publish:
   extends:
-    - .rules-build-jar
+    - .build-docker-image-template
     - .core-vars
-  script:
-    - ./gradlew :${MODULE_NAME}:bootJar
-  artifacts:
-    name: "${MODULE_NAME}-${CI_COMMIT_SHORT_SHA}"
-    expire_in: 1 week
-    paths:
-      - ${MODULE_NAME}/build/libs/*.jar

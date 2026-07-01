@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vault-server-config
+  namespace: {{ .Values.namespace }}
+data:
+  local.json: |
+    {
+      "backend": {
+        "file": {
+          "path": "/vault/file"
+        }
+      },
+      "listener": {
+        "tcp": {
+          "address": "0.0.0.0:8200",
+          "tls_disable": 1
+        }
+      },
+      "ui": true
+    }

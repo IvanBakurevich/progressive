@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: infra-databases-sa
+  namespace: {{ .Values.namespace }}
+# Запрещаем Kubernetes подкладывать секретные токены внутрь подов баз данных
+automountServiceAccountToken: false

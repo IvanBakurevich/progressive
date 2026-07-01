@@ -1,0 +1,12 @@
+spring:
+  config:
+    import: "vault://"
+  cloud:
+    vault:
+      host: vault               # Сетевое имя сервиса Vault внутри нашего кластера Kind
+      port: 8200
+      scheme: http
+      authentication: TOKEN
+      kv:
+        enabled: true
+        backend: secret

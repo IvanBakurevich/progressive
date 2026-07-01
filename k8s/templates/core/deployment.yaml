@@ -1,0 +1,72 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.coreService.name }}-deployment
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: {{ .Values.coreService.name }}
+spec:
+  replicas: {{ .Values.coreService.replicaCount | default 1 }}
+  selector:
+    matchLabels:
+      app: {{ .Values.coreService.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.coreService.name }}
+    spec:
+      serviceAccountName: business-workloads-sa
+      initContainers:
+        - name: wait-for-core-postgres-ready
+          image: "{{ .Values.utils.kubectl.image }}:{{ .Values.utils.kubectl.tag }}"
+          imagePullPolicy: {{ .Values.utils.kubectl.pullPolicy }}
+          command:
+            - "sh"
+            - "-c"
+            - |
+              kubectl wait --namespace={{ .Values.namespace }} --for=condition=Ready pod -l app={{ .Values.corePostgres.name }} --timeout=120s
+        - name: wait-for-core-redis-ready
+          image: "{{ .Values.utils.kubectl.image }}:{{ .Values.utils.kubectl.tag }}"
+          imagePullPolicy: {{ .Values.utils.kubectl.pullPolicy }}
+          command:
+            - "sh"
+            - "-c"
+            - |
+              kubectl wait --namespace={{ .Values.namespace }} --for=condition=Ready pod -l app={{ .Values.coreRedis.name }} --timeout=120s
+      containers:
+        - name: core-service
+          image: {{ printf "%s/%s/%s:%s" .Values.registry.server .Values.registry.imagePath .Values.coreService.image.name .Values.coreService.image.tag | quote }}
+          imagePullPolicy: {{ .Values.coreService.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.coreService.ports.containerPort | default 8080 }}
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: {{ .Values.coreService.ports.containerPort }}
+            initialDelaySeconds: 15
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: {{ .Values.coreService.ports.containerPort }}
+            initialDelaySeconds: 25
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: {{ .Values.coreService.env.springProfilesActive | default "k8s" | quote }}
+            - name: REDIS_HOST
+              value: {{ .Values.coreRedis.name | quote }}
+            - name: REDIS_PORT
+              value: {{ .Values.coreRedis.ports.containerPort | quote }}
+            - name: KEYCLOAK_URL
+              value: "http://{{ .Values.keycloak.name }}:8080"
+            - name: SPRING_CLOUD_VAULT_AUTHENTICATION
+              value: "TOKEN"
+            - name: SPRING_CLOUD_VAULT_TOKEN
+              value: {{ .Values.vault.secrets.rootToken | quote }}
+            - name: DISCOVERY_SERVER_URL
+              value: "http://{{ .Values.discoveryService.name }}:{{ .Values.discoveryService.ports.servicePort }}"

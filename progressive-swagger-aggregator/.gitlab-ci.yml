@@ -2,13 +2,7 @@
   variables:
     MODULE_NAME: "progressive-swagger-aggregator"
 
-swagger-aggregator-build:
-  stage: build
+swagger-aggregator-docker-publish:
   extends:
-    - .rules-build-jar
+    - .build-docker-image-template
     - .swagger-aggregator-vars
-  script:
-    - ./gradlew :${MODULE_NAME}:bootJar
-  artifacts:
-    paths:
-      - ${MODULE_NAME}/build/libs/*.jar

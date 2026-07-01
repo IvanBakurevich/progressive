@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: business-workloads-sa
+  namespace: {{ .Values.namespace }}
+imagePullSecrets:
+  - name: gitlab-registry-credentials

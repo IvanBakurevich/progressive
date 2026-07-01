@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.swaggerAggregatorRedis.name }}-deployment
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: {{ .Values.swaggerAggregatorRedis.name }}
+spec:
+  replicas: {{ .Values.swaggerAggregatorRedis.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Values.swaggerAggregatorRedis.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.swaggerAggregatorRedis.name }}
+    spec:
+      serviceAccountName: infra-databases-sa
+      containers:
+        - name: core-redis
+          image: "{{ .Values.coreRedis.image.name }}:{{ .Values.coreRedis.image.tag }}"
+          imagePullPolicy: {{ .Values.swaggerAggregatorRedis.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.swaggerAggregatorRedis.ports.containerPort }}
+          readinessProbe:
+            exec:
+              command:
+                - "redis-cli"
+                - "ping"
+            initialDelaySeconds: 3
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+
+          livenessProbe:
+            exec:
+              command:
+                - "redis-cli"
+                - "ping"
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3

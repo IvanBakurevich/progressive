@@ -1,0 +1,151 @@
+namespace: default
+
+registry:
+  server: registry.gitlab.com
+  imagePath: bakurevich.ivan/progressive
+  username: "gitlab+deploy-token-14090219"
+  secrets:
+    token: "" # --set registry.secrets.token="..."
+
+#===SERVICES===
+coreService:
+  name: core-service
+  replicaCount: 1
+  image:
+    name: progressive-core
+    tag: latest #todo правильно ли брать всегда последнюю?
+    pullPolicy: Always
+  ports:
+    containerPort: 8080 # Порт внутри самого приложения Spring Boot
+    servicePort: 8080   # Порт, по которому другие поды будут стучаться в core-service
+  env:
+    springProfilesActive: "k8s,no-security" #todo после успешного развертывания всех подов вернуть секьюрити
+
+discoveryService:
+  name: discovery-service
+  replicaCount: 1
+  image:
+    name: progressive-discovery
+    tag: latest
+    pullPolicy: Always
+  ports:
+    containerPort: 8761  # Внутренний порт Java-процесса Еврики
+    servicePort: 8761    # Порт сетевого интерфейса в кластере
+
+gatewayService:
+  name: gateway-service
+  replicaCount: 1
+  image:
+    name: progressive-gateway
+    tag: latest
+    pullPolicy: Always
+  ports:
+    containerPort: 8080
+    servicePort: 8080
+
+swaggerAggregatorService:
+  name: swagger-aggregator-service
+  replicaCount: 1
+  image:
+    name: progressive-swagger-aggregator
+    tag: latest
+    pullPolicy: Always
+  ports:
+    containerPort: 8080
+    servicePort: 8080
+  envConfig:
+    redisCacheTtl: "24h"
+
+
+#===INFRASTRUCTURE===
+coreRedis:
+  name: core-redis
+  replicaCount: 1
+  image:
+    name: redis
+    tag: 7-alpine
+    pullPolicy: IfNotPresent
+  ports:
+    containerPort: 6379 # Порт внутри самого приложения Spring Boot
+    servicePort: 6379   # Порт, по которому другие поды будут стучаться в core-redis
+
+corePostgres:
+  name: core-postgres
+  replicaCount: 1
+  image:
+    name: postgres
+    tag: 16
+    pullPolicy: IfNotPresent
+  ports:
+    containerPort: 5432
+    servicePort: 5432
+  dbName: "progressive_core"
+  dbUser: "postgres"
+  secrets:
+    password: "" # --set corePostgres.secrets.password="..."
+
+swaggerAggregatorRedis:
+  name: swagger-aggregator-redis
+  replicaCount: 1
+  image:
+    name: redis
+    tag: 7-alpine
+    pullPolicy: IfNotPresent
+  ports:
+    containerPort: 6379  # Родной порт процесса Redis
+    servicePort: 6379    # Сетевой порт внутри кластера
+
+keycloak:
+  name: keycloak
+  replicaCount: 1
+  image:
+    name: quay.io/keycloak/keycloak
+    tag: 26.0.0
+    pullPolicy: IfNotPresent
+  ports:
+    containerPort: 8080
+    servicePort: 8080
+  adminUser: "admin"
+  adminPassword: "admin"
+  secrets:
+    clientSecret: "" # --set keycloak.secrets.clientSecret="..."
+
+keycloakPostgres:
+  name: keycloak-postgres
+  replicaCount: 1
+  image:
+    name: postgres
+    tag: 16
+    pullPolicy: IfNotPresent
+  ports:
+    containerPort: 5432
+    servicePort: 5432
+  dbName: "progressive_auth"
+  dbUser: "postgres"
+  secrets:
+    password: "" # --set keycloakPostgres.secrets.password="..."
+
+vault:
+  name: vault
+  replicaCount: 1
+  image:
+    name: hashicorp/vault
+    tag: 1.15.2
+    pullPolicy: IfNotPresent
+  ports:
+    containerPort: 8200
+    servicePort: 8200
+  secrets:
+    rootToken: "" # --set keycloakPostgres.secrets.rootToken="..."
+    unsealKey: "" # --set keycloakPostgres.secrets.unsealKey="..."
+
+#=== GLOBAL & UTILS ===
+utils:
+  kubectl:
+    image: alpine/kubectl
+    tag: 1.36.1
+    pullPolicy: IfNotPresent
+  alpine:
+    image: alpine
+    tag: "3.20"
+    pullPolicy: IfNotPresent
