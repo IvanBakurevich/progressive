@@ -15,6 +15,7 @@ spec:
       labels:
         app: {{ .Values.swaggerAggregatorRedis.name }}
     spec:
+      serviceAccountName: infra-databases-sa
       containers:
         - name: core-redis
           image: "{{ .Values.coreRedis.image.name }}:{{ .Values.coreRedis.image.tag }}"

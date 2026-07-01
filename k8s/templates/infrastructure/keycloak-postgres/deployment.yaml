@@ -15,6 +15,7 @@ spec:
       labels:
         app: {{ .Values.keycloakPostgres.name }}
     spec:
+      serviceAccountName: infra-databases-sa
       containers:
         - name: core-postgres
           image: "{{ .Values.keycloakPostgres.image.name }}:{{ .Values.keycloakPostgres.image.tag }}"
