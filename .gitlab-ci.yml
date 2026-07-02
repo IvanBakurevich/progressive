@@ -31,7 +31,6 @@ cache:
   - "build.gradle.kts"
   - ".gitlab-ci.yml"
 
-# Подключение файла из модуля core
 include:
   - local: 'progressive-core/.gitlab-ci.yml'
   - local: 'progressive-gateway/.gitlab-ci.yml'
@@ -42,7 +41,7 @@ include:
 # Запускается ВСЕГДА: и при обычном пуше в ветку, и внутри MR на master dev
 .rules-auto-test:
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "master" || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev")'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $MASTER_BRANCH_NAME || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $DEV_BRANCH_NAME)'
       when: always
     - if: '$CI_PIPELINE_SOURCE == "push"'
       changes: !reference [ .base_module_changes_list ]
@@ -51,7 +50,7 @@ include:
 # Шаблон 2: Ручной запуск (для интеграционных тестов)
 .rules-manual-test:
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "master" || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev")'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $MASTER_BRANCH_NAME || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $DEV_BRANCH_NAME)'
       # testcontainers не работают в докер-контейнере на раннере. Раннер через shell работает
       when: always
     - if: '$CI_PIPELINE_SOURCE == "schedule"'
@@ -63,7 +62,7 @@ include:
 
 .rules-sonar-scan:
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "master" || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev")'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $MASTER_BRANCH_NAME || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $DEV_BRANCH_NAME)'
       when: always
 
 # Автоматическая сборка строго в ветке dev при push
@@ -92,17 +91,13 @@ include:
     - echo "Building multi-stage Docker image for :${MODULE_NAME}..."
     # Собираем образ по вашему Dockerfile. Контекстом сборки является КОРЕНЬ проекта (.),
     # чтобы Dockerfile мог скопировать файлы gradle и settings
-    #TODO delete hardcoded dev
     - docker build -f ${MODULE_NAME}/Dockerfile 
         -t $CI_REGISTRY_IMAGE/${MODULE_NAME}:${CI_COMMIT_SHORT_SHA}
-        -t $CI_REGISTRY_IMAGE/${MODULE_NAME}:dev 
         -t $CI_REGISTRY_IMAGE/${MODULE_NAME}:${DOCKER_TAG} .
 
     - echo "Pushing image to GitLab Registry..."
     - docker push $CI_REGISTRY_IMAGE/${MODULE_NAME}:${CI_COMMIT_SHORT_SHA}
     - docker push $CI_REGISTRY_IMAGE/${MODULE_NAME}:${DOCKER_TAG}
-    - docker push $CI_REGISTRY_IMAGE/${MODULE_NAME}:dev
-
 
 sonar-scan:
   stage: lint
@@ -123,10 +118,8 @@ sonar-scan:
     - cp "$KUBECONFIG_FILE" ~/.kube/config
     - chmod 600 ~/.kube/config
 
-    - export DOCKER_TAG2=$(echo "${CI_COMMIT_BRANCH:-$CI_COMMIT_SHORT_SHA}" | tr '/' '-')
-    - echo "Computed image tag for this deployment -> $DOCKER_TAG2"
-    - export DOCKER_TAG="dev"
-    - echo "ВРЕМЕННЫЙ ТЕСТ Переменная DOCKER_TAG принудительно переопределена на -> $DOCKER_TAG"
+    - export DOCKER_TAG=$(echo "${CI_COMMIT_BRANCH:-$CI_COMMIT_SHORT_SHA}" | tr '/' '-')
+    - echo "Computed image tag for this deployment -> $DOCKER_TAG"
   script:
     - set -ex
     - envsubst < ./k8s/values.yaml.tpl > ./k8s/generated-values.yaml
@@ -149,9 +142,6 @@ deploy-dev:
   rules:
     - if: '$CI_COMMIT_BRANCH == $DEV_BRANCH_NAME && $CI_PIPELINE_SOURCE == "push"'
       when: manual
-    # TODO удалить после успешной проверки!!!
-    - if: '$CI_COMMIT_BRANCH == "feature/ci-automation" && $CI_PIPELINE_SOURCE == "push"'
-      when: manual
 
 # ДЕПЛОЙ ТОЛЬКО ИНФРАСТРУКТУРЫ (Асинхронный холодный старт)
 deploy-infra-dev:
@@ -160,9 +150,6 @@ deploy-infra-dev:
     HELM_EXTRA_ARGS: "--set infraOnly=true"
   rules:
     - if: '$CI_COMMIT_BRANCH == $DEV_BRANCH_NAME && $CI_PIPELINE_SOURCE == "push"'
-      when: manual
-    # TODO удалить после успешной проверки!!!
-    - if: '$CI_COMMIT_BRANCH == "feature/ci-automation" && $CI_PIPELINE_SOURCE == "push"'
       when: manual
   after_script:
     - |
