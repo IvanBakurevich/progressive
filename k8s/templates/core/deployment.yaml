@@ -52,9 +52,9 @@ spec:
                 sleep 1
               done
       containers:
-        - name: core-service
-          image: {{ printf "%s/%s/%s:%s" .Values.registry.server .Values.registry.imagePath .Values.coreService.image.name .Values.coreService.image.tag | quote }}
-          imagePullPolicy: {{ .Values.coreService.image.pullPolicy }}
+        - name: {{ .Values.coreService.name }}
+          image: {{ printf "%s/%s/%s:%s" .Values.registry.server .Values.registry.imagePath .Values.coreService.image.name .Values.global.image.tag | quote }}
+          imagePullPolicy: {{ .Values.global.image.pullPolicy }}
           ports:
             - containerPort: {{ .Values.coreService.ports.containerPort | default 8080 }}
           readinessProbe:

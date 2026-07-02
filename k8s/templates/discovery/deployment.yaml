@@ -17,9 +17,9 @@ spec:
     spec:
       serviceAccountName: business-workloads-sa
       containers:
-        - name: discovery-server
-          image: {{ printf "%s/%s/%s:%s" .Values.registry.server .Values.registry.imagePath .Values.discoveryService.image.name .Values.discoveryService.image.tag | quote }}
-          imagePullPolicy: {{ .Values.discoveryService.image.pullPolicy }}
+        - name: {{ .Values.discoveryService.name }}
+          image: {{ printf "%s/%s/%s:%s" .Values.registry.server .Values.registry.imagePath .Values.discoveryService.image.name .Values.global.image.tag | quote }}
+          imagePullPolicy: {{ .Values.global.image.pullPolicy }}
           ports:
             - containerPort: {{ .Values.discoveryService.ports.containerPort }}
           readinessProbe:

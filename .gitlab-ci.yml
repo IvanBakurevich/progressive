@@ -103,7 +103,7 @@ include:
 
 sonar-scan:
   stage: lint
-  extends: .rules-sonar-scan #todo Сгруппировать условия более логически правильно
+  extends: .rules-sonar-scan
   variables:
     GIT_DEPTH: "0"                               # Скачиваем всю историю гита, чтобы сонар видел авторов багов
     SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"   # Переносим кэш сонара внутрь папки проекта для GitLab
@@ -127,6 +127,7 @@ sonar-scan:
       helm upgrade --install progressive ./k8s \
         ${KUBE_API_SERVER:+--kube-apiserver "$KUBE_API_SERVER"} \
         --namespace "$TARGET_NAMESPACE" \
+        --set global.image.tag="$DOCKER_TAG" \
         --values ./k8s/values.yaml \
         --values ./k8s/generated-values.yaml \
         --atomic \
@@ -135,10 +136,14 @@ sonar-scan:
 
 # СТЕНД DEV (Ветка dev, ручной запуск)
 deploy-to-dev-env:
-  extends: .deploy-helm-engine-template
+  extends: [ .deploy-helm-engine-template, .env-dev ]
   variables:
     TARGET_NAMESPACE: "default"
   rules:
     - if: '$CI_COMMIT_BRANCH == $DEV_BRANCH_NAME && $CI_PIPELINE_SOURCE == "push"'
       when: manual
       allow_failure: false
+    # TODO удалить после успешной проверки!!!
+    - if: '$CI_COMMIT_BRANCH == "feature/ci-automation" && $CI_PIPELINE_SOURCE == "push"'
+      when: manual
+      allow_failure: true
