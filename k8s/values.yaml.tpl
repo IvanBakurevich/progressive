@@ -16,5 +16,5 @@ keycloak:
 
 vault:
   secret:
-    rootToken: "$VAULT_ROOT_TOKEN"
+    coreToken: "VAULT_CORE_TOKEN"
     unsealKey: "$VAULT_UNSEAL_KEY"
