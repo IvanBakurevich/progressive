@@ -1,3 +1,4 @@
+{{- if not .Values.infraOnly }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -88,3 +89,4 @@ spec:
               value: {{ .Values.vault.secrets.rootToken | quote }}
             - name: DISCOVERY_SERVER_URL
               value: "http://{{ .Values.discoveryService.name }}:{{ .Values.discoveryService.ports.servicePort }}"
+{{- end }}

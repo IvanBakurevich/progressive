@@ -139,17 +139,45 @@ sonar-scan:
         --values ./k8s/values.yaml \
         --values ./k8s/generated-values.yaml \
         --rollback-on-failure \
+        ${HELM_EXTRA_ARGS} \
         --timeout 15m \
         --history-max 3
 
-# СТЕНД DEV (Ветка dev, ручной запуск)
-deploy-to-dev-env:
+deploy-dev:
   extends: [ .deploy-helm-engine-template, .env-dev ]
   rules:
     - if: '$CI_COMMIT_BRANCH == $DEV_BRANCH_NAME && $CI_PIPELINE_SOURCE == "push"'
       when: manual
-      allow_failure: false
     # TODO удалить после успешной проверки!!!
     - if: '$CI_COMMIT_BRANCH == "feature/ci-automation" && $CI_PIPELINE_SOURCE == "push"'
       when: manual
-      allow_failure: true
+
+# ДЕПЛОЙ ТОЛЬКО ИНФРАСТРУКТУРЫ (Базы, Кэш, Кейклок, Вольт)
+deploy-infra-dev:
+  extends: [.deploy-helm-engine-template, .env-dev]
+  variables:
+    HELM_EXTRA_ARGS: "--set infraOnly=true"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $DEV_BRANCH_NAME && $CI_PIPELINE_SOURCE == "push"'
+      when: manual
+    # TODO удалить после успешной проверки!!!
+    - if: '$CI_COMMIT_BRANCH == "feature/ci-automation" && $CI_PIPELINE_SOURCE == "push"'
+      when: manual
+  after_script:
+    - |
+      cat << 'EOF'
+      === INFRASTRUCTURE DEPLOYMENT COMPLETED IN NAMESPACE $TARGET_NAMESPACE ===
+      NOTICE: If this is the initial deployment of the environment, perform Vault initialization manually:
+      
+      1. Initialize Vault cluster cores and save generated root tokens and unseal keys:
+         kubectl exec -it $(kubectl get pods -n $TARGET_NAMESPACE -l app=vault -o jsonpath='{.items[0].metadata.name}') -n $TARGET_NAMESPACE -c vault -- vault operator init -key-shares=1 -key-threshold=1
+      
+      2. Unseal the Vault instance by passing the newly generated Unseal Key 1:
+         kubectl exec -it $(kubectl get pods -n $TARGET_NAMESPACE -l app=vault -o jsonpath='{.items[0].metadata.name}') -n $TARGET_NAMESPACE -c vault -- vault operator unseal <YOUR_NEW_UNSEAL_KEY_1>
+      
+      3. Update environment secrets in GitLab CI/CD Variables (Settings -> CI/CD -> Variables):
+         - Set VAULT_ROOT_TOKEN to the newly generated token value
+         - Set VAULT_UNSEAL_KEY to the newly generated unseal key value
+      
+      === Once parameters are updated, proceed to execute the 'deploy-apps-dev' job ===
+      EOF

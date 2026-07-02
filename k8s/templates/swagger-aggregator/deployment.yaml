@@ -1,3 +1,4 @@
+{{- if not .Values.infraOnly }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -61,3 +62,4 @@ spec:
             # Читаем TTL из вашей красивой секции envConfig
             - name: REDIS_CACHE_TTL
               value: {{ .Values.swaggerAggregatorService.envConfig.redisCacheTtl | quote }}
+{{- end }}

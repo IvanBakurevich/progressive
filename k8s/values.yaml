@@ -1,4 +1,7 @@
 #===GLOBAL===
+# Deploy only INFRASTRUCTURE
+infraOnly: false
+
 global:
   image:
     tag: ""
