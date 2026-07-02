@@ -122,6 +122,11 @@ sonar-scan:
     - mkdir -p ~/.kube
     - cp "$KUBECONFIG_FILE" ~/.kube/config
     - chmod 600 ~/.kube/config
+
+    - export DOCKER_TAG2=$(echo "${CI_COMMIT_BRANCH:-$CI_COMMIT_SHORT_SHA}" | tr '/' '-')
+    - echo "Computed image tag for this deployment -> $DOCKER_TAG2"
+    - export DOCKER_TAG="dev"
+    - echo "ВРЕМЕННЫЙ ТЕСТ Переменная DOCKER_TAG принудительно переопределена на -> $DOCKER_TAG"
   script:
     - set -ex
     - envsubst < ./k8s/values.yaml.tpl > ./k8s/generated-values.yaml
