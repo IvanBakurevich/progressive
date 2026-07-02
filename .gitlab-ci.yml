@@ -138,8 +138,8 @@ sonar-scan:
         --set global.image.tag="$DOCKER_TAG" \
         --values ./k8s/values.yaml \
         --values ./k8s/generated-values.yaml \
-        --atomic \
-        --timeout 5m \
+        --rollback-on-failure \
+        --timeout 15m \
         --history-max 3
 
 # СТЕНД DEV (Ветка dev, ручной запуск)
