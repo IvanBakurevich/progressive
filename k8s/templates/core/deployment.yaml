@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ .Values.coreService.name }}-deployment
-  namespace: {{ .Values.namespace }}
+  namespace: {{ .Release.Namespace }}
   labels:
     app: {{ .Values.coreService.name }}
 spec:
@@ -24,7 +24,7 @@ spec:
             - "sh"
             - "-c"
             - |
-              kubectl wait --namespace={{ .Values.namespace }} --for=condition=Ready pod -l app={{ .Values.vault.name }} --timeout=120s
+              kubectl wait --namespace={{ .Release.Namespace }} --for=condition=Ready pod -l app={{ .Values.vault.name }} --timeout=120s
         - name: wait-for-core-postgres-ready
           image: "{{ .Values.utils.kubectl.image }}:{{ .Values.utils.kubectl.tag }}"
           imagePullPolicy: {{ .Values.utils.kubectl.pullPolicy }}
@@ -32,7 +32,7 @@ spec:
             - "sh"
             - "-c"
             - |
-              kubectl wait --namespace={{ .Values.namespace }} --for=condition=Ready pod -l app={{ .Values.corePostgres.name }} --timeout=120s
+              kubectl wait --namespace={{ .Release.Namespace }} --for=condition=Ready pod -l app={{ .Values.corePostgres.name }} --timeout=120s
         - name: wait-for-core-redis-ready
           image: "{{ .Values.utils.kubectl.image }}:{{ .Values.utils.kubectl.tag }}"
           imagePullPolicy: {{ .Values.utils.kubectl.pullPolicy }}
@@ -40,7 +40,7 @@ spec:
             - "sh"
             - "-c"
             - |
-              kubectl wait --namespace={{ .Values.namespace }} --for=condition=Ready pod -l app={{ .Values.coreRedis.name }} --timeout=120s
+              kubectl wait --namespace={{ .Release.Namespace }} --for=condition=Ready pod -l app={{ .Values.coreRedis.name }} --timeout=120s
         - name: wait-for-keycloak-ready
           image: "{{ .Values.utils.alpine.image }}:{{ .Values.utils.alpine.tag }}"
           imagePullPolicy: {{ .Values.utils.alpine.pullPolicy }}

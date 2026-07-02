@@ -2,7 +2,7 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
   name: workloads-readiness-binding
-  namespace: {{ .Values.namespace }}
+  namespace: {{ .Release.Namespace }}
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
@@ -10,7 +10,7 @@ roleRef:
 subjects:
   - kind: ServiceAccount
     name: infra-workloads-sa
-    namespace: {{ .Values.namespace }}
+    namespace: {{ .Release.Namespace }}
   - kind: ServiceAccount
     name: business-workloads-sa
-    namespace: {{ .Values.namespace }}
+    namespace: {{ .Release.Namespace }}
