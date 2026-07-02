@@ -92,13 +92,16 @@ include:
     - echo "Building multi-stage Docker image for :${MODULE_NAME}..."
     # Собираем образ по вашему Dockerfile. Контекстом сборки является КОРЕНЬ проекта (.),
     # чтобы Dockerfile мог скопировать файлы gradle и settings
+    #TODO delete hardcoded dev
     - docker build -f ${MODULE_NAME}/Dockerfile 
         -t $CI_REGISTRY_IMAGE/${MODULE_NAME}:${CI_COMMIT_SHORT_SHA}
+        -t $CI_REGISTRY_IMAGE/${MODULE_NAME}:dev 
         -t $CI_REGISTRY_IMAGE/${MODULE_NAME}:${DOCKER_TAG} .
 
     - echo "Pushing image to GitLab Registry..."
     - docker push $CI_REGISTRY_IMAGE/${MODULE_NAME}:${CI_COMMIT_SHORT_SHA}
     - docker push $CI_REGISTRY_IMAGE/${MODULE_NAME}:${DOCKER_TAG}
+    - docker push $CI_REGISTRY_IMAGE/${MODULE_NAME}:dev
 
 
 sonar-scan:
