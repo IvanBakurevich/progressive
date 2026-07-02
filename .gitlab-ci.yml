@@ -140,8 +140,6 @@ sonar-scan:
 # СТЕНД DEV (Ветка dev, ручной запуск)
 deploy-to-dev-env:
   extends: [ .deploy-helm-engine-template, .env-dev ]
-  variables:
-    TARGET_NAMESPACE: "default"
   rules:
     - if: '$CI_COMMIT_BRANCH == $DEV_BRANCH_NAME && $CI_PIPELINE_SOURCE == "push"'
       when: manual
