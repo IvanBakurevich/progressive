@@ -1,8 +1,9 @@
+{{- if not .Values.infraOnly }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ .Values.discoveryService.name }}-deployment
-  namespace: {{ .Values.namespace }}
+  namespace: {{ .Release.Namespace }}
   labels:
     app: {{ .Values.discoveryService.name }}
 spec:
@@ -17,9 +18,9 @@ spec:
     spec:
       serviceAccountName: business-workloads-sa
       containers:
-        - name: discovery-server
-          image: {{ printf "%s/%s/%s:%s" .Values.registry.server .Values.registry.imagePath .Values.discoveryService.image.name .Values.discoveryService.image.tag | quote }}
-          imagePullPolicy: {{ .Values.discoveryService.image.pullPolicy }}
+        - name: {{ .Values.discoveryService.name }}
+          image: {{ printf "%s/%s/%s:%s" .Values.registry.server .Values.registry.imagePath .Values.discoveryService.image.name .Values.global.image.tag | quote }}
+          imagePullPolicy: {{ .Values.global.image.pullPolicy }}
           ports:
             - containerPort: {{ .Values.discoveryService.ports.containerPort }}
           readinessProbe:
@@ -47,3 +48,4 @@ spec:
             # Итоговый URL: http://discovery-server:8761/eureka/
             - name: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
               value: "http://{{ .Values.discoveryService.name }}:{{ .Values.discoveryService.ports.servicePort }}/eureka/"
+{{- end }}

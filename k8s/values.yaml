@@ -1,4 +1,11 @@
-namespace: default
+#===GLOBAL===
+# Deploy only INFRASTRUCTURE
+infraOnly: false
+
+global:
+  image:
+    tag: ""
+    pullPolicy: Always
 
 registry:
   server: registry.gitlab.com
@@ -13,8 +20,6 @@ coreService:
   replicaCount: 1
   image:
     name: progressive-core
-    tag: latest #todo правильно ли брать всегда последнюю?
-    pullPolicy: Always
   ports:
     containerPort: 8080 # Порт внутри самого приложения Spring Boot
     servicePort: 8080   # Порт, по которому другие поды будут стучаться в core-service
@@ -26,8 +31,6 @@ discoveryService:
   replicaCount: 1
   image:
     name: progressive-discovery
-    tag: latest
-    pullPolicy: Always
   ports:
     containerPort: 8761  # Внутренний порт Java-процесса Еврики
     servicePort: 8761    # Порт сетевого интерфейса в кластере
@@ -37,8 +40,6 @@ gatewayService:
   replicaCount: 1
   image:
     name: progressive-gateway
-    tag: latest
-    pullPolicy: Always
   ports:
     containerPort: 8080
     servicePort: 8080
@@ -48,8 +49,6 @@ swaggerAggregatorService:
   replicaCount: 1
   image:
     name: progressive-swagger-aggregator
-    tag: latest
-    pullPolicy: Always
   ports:
     containerPort: 8080
     servicePort: 8080
@@ -136,10 +135,10 @@ vault:
     containerPort: 8200
     servicePort: 8200
   secrets:
-    rootToken: "" # --set keycloakPostgres.secrets.rootToken="..."
+    coreToken: "" # --set keycloakPostgres.secrets.coreToken="..."
     unsealKey: "" # --set keycloakPostgres.secrets.unsealKey="..."
 
-#=== GLOBAL & UTILS ===
+#=== UTILS ===
 utils:
   kubectl:
     image: alpine/kubectl

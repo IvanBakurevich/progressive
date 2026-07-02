@@ -63,7 +63,7 @@ helm upgrade --install progressive ./k8s \
   --set corePostgres.secrets.password="..." \
   --set keycloakPostgres.secrets.password="..." \
   --set keycloak.secrets.clientSecret="..." \
-  --set vault.secrets.rootToken="..." \
+  --set vault.secrets.coreToken="..." \
   --set vault.secrets.unsealKey="..."
 ```
 

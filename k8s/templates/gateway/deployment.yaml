@@ -1,8 +1,9 @@
+{{- if not .Values.infraOnly }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ .Values.gatewayService.name }}-deployment
-  namespace: {{ .Values.namespace }}
+  namespace: {{ .Release.Namespace }}
   labels:
     app: {{ .Values.gatewayService.name }}
 spec:
@@ -28,9 +29,9 @@ spec:
                 sleep 1
               done
       containers:
-        - name: gateway-service
-          image: {{ printf "%s/%s/%s:%s" .Values.registry.server .Values.registry.imagePath .Values.gatewayService.image.name .Values.gatewayService.image.tag | quote }}
-          imagePullPolicy: {{ .Values.gatewayService.image.pullPolicy }}
+        - name: {{ .Values.gatewayService.name }}
+          image: {{ printf "%s/%s/%s:%s" .Values.registry.server .Values.registry.imagePath .Values.gatewayService.image.name .Values.global.image.tag | quote }}
+          imagePullPolicy: {{ .Values.global.image.pullPolicy }}
           ports:
             - containerPort: {{ .Values.gatewayService.ports.containerPort }}
           readinessProbe:
@@ -61,3 +62,4 @@ spec:
 
             - name: KEYCLOAK_CLIENT_SECRET
               value: {{ .Values.keycloak.secrets.clientSecret | quote }}
+{{- end }}

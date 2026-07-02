@@ -2,7 +2,8 @@
   variables:
     MODULE_NAME: "progressive-swagger-aggregator"
 
-swagger-aggregator-docker-publish:
-  extends:
-    - .build-docker-image-template
-    - .swagger-aggregator-vars
+swagger-aggregator-docker-publish-dev:
+  extends: [.build-docker-image-template, .swagger-aggregator-vars, .rules-publish-dev]
+
+swagger-aggregator-docker-publish-feature:
+  extends: [.build-docker-image-template, .swagger-aggregator-vars, .rules-publish-feature]

@@ -1,8 +1,9 @@
+{{- if not .Values.infraOnly }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ .Values.swaggerAggregatorService.name }}-deployment
-  namespace: {{ .Values.namespace }}
+  namespace: {{ .Release.Namespace }}
   labels:
     app: {{ .Values.swaggerAggregatorService.name }}
 spec:
@@ -24,11 +25,11 @@ spec:
             - "sh"
             - "-c"
             - |
-              kubectl wait --namespace={{ .Values.namespace }} --for=condition=Ready pod -l app={{ .Values.swaggerAggregatorRedis.name }} --timeout=120s
+              kubectl wait --namespace={{ .Release.Namespace }} --for=condition=Ready pod -l app={{ .Values.swaggerAggregatorRedis.name }} --timeout=120s
       containers:
-        - name: swagger-aggregator-service
-          image: {{ printf "%s/%s/%s:%s" .Values.registry.server .Values.registry.imagePath .Values.swaggerAggregatorService.image.name .Values.swaggerAggregatorService.image.tag | quote }}
-          imagePullPolicy: {{ .Values.swaggerAggregatorService.image.pullPolicy }}
+        - name: {{ .Values.swaggerAggregatorService.name }}
+          image: {{ printf "%s/%s/%s:%s" .Values.registry.server .Values.registry.imagePath .Values.swaggerAggregatorService.image.name .Values.global.image.tag | quote }}
+          imagePullPolicy: {{ .Values.global.image.pullPolicy }}
           ports:
             - containerPort: {{ .Values.swaggerAggregatorService.ports.containerPort }}
           readinessProbe:
@@ -61,3 +62,4 @@ spec:
             # Читаем TTL из вашей красивой секции envConfig
             - name: REDIS_CACHE_TTL
               value: {{ .Values.swaggerAggregatorService.envConfig.redisCacheTtl | quote }}
+{{- end }}

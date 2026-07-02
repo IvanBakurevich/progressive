@@ -1,8 +1,9 @@
+{{- if not .Values.infraOnly }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ .Values.coreService.name }}-deployment
-  namespace: {{ .Values.namespace }}
+  namespace: {{ .Release.Namespace }}
   labels:
     app: {{ .Values.coreService.name }}
 spec:
@@ -24,7 +25,7 @@ spec:
             - "sh"
             - "-c"
             - |
-              kubectl wait --namespace={{ .Values.namespace }} --for=condition=Ready pod -l app={{ .Values.vault.name }} --timeout=120s
+              kubectl wait --namespace={{ .Release.Namespace }} --for=condition=Ready pod -l app={{ .Values.vault.name }} --timeout=120s
         - name: wait-for-core-postgres-ready
           image: "{{ .Values.utils.kubectl.image }}:{{ .Values.utils.kubectl.tag }}"
           imagePullPolicy: {{ .Values.utils.kubectl.pullPolicy }}
@@ -32,7 +33,7 @@ spec:
             - "sh"
             - "-c"
             - |
-              kubectl wait --namespace={{ .Values.namespace }} --for=condition=Ready pod -l app={{ .Values.corePostgres.name }} --timeout=120s
+              kubectl wait --namespace={{ .Release.Namespace }} --for=condition=Ready pod -l app={{ .Values.corePostgres.name }} --timeout=120s
         - name: wait-for-core-redis-ready
           image: "{{ .Values.utils.kubectl.image }}:{{ .Values.utils.kubectl.tag }}"
           imagePullPolicy: {{ .Values.utils.kubectl.pullPolicy }}
@@ -40,7 +41,7 @@ spec:
             - "sh"
             - "-c"
             - |
-              kubectl wait --namespace={{ .Values.namespace }} --for=condition=Ready pod -l app={{ .Values.coreRedis.name }} --timeout=120s
+              kubectl wait --namespace={{ .Release.Namespace }} --for=condition=Ready pod -l app={{ .Values.coreRedis.name }} --timeout=120s
         - name: wait-for-keycloak-ready
           image: "{{ .Values.utils.alpine.image }}:{{ .Values.utils.alpine.tag }}"
           imagePullPolicy: {{ .Values.utils.alpine.pullPolicy }}
@@ -52,9 +53,9 @@ spec:
                 sleep 1
               done
       containers:
-        - name: core-service
-          image: {{ printf "%s/%s/%s:%s" .Values.registry.server .Values.registry.imagePath .Values.coreService.image.name .Values.coreService.image.tag | quote }}
-          imagePullPolicy: {{ .Values.coreService.image.pullPolicy }}
+        - name: {{ .Values.coreService.name }}
+          image: {{ printf "%s/%s/%s:%s" .Values.registry.server .Values.registry.imagePath .Values.coreService.image.name .Values.global.image.tag | quote }}
+          imagePullPolicy: {{ .Values.global.image.pullPolicy }}
           ports:
             - containerPort: {{ .Values.coreService.ports.containerPort | default 8080 }}
           readinessProbe:
@@ -85,6 +86,7 @@ spec:
             - name: SPRING_CLOUD_VAULT_AUTHENTICATION
               value: "TOKEN"
             - name: SPRING_CLOUD_VAULT_TOKEN
-              value: {{ .Values.vault.secrets.rootToken | quote }}
+              value: {{ .Values.vault.secrets.coreToken | quote }}
             - name: DISCOVERY_SERVER_URL
               value: "http://{{ .Values.discoveryService.name }}:{{ .Values.discoveryService.ports.servicePort }}"
+{{- end }}

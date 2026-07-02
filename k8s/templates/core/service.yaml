@@ -3,7 +3,7 @@ kind: Service
 metadata:
   # Внутреннее сетевое имя для других микросервисов (например, gateway найдет его по этому имени)
   name: {{ .Values.coreService.name }}
-  namespace: {{ .Values.namespace }}
+  namespace: {{ .Release.Namespace }}
 spec:
   selector:
     # 💡 СИНХРОНИЗАЦИЯ: Селектор должен строго совпадать с labels Пода выше!

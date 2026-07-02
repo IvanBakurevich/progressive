@@ -6,20 +6,31 @@ stages:
   - publish
   - deploy
 
+variables:
+  DEV_BRANCH_NAME: "dev"
+  MASTER_BRANCH_NAME: "master"
+
+.env-dev:
+  variables:
+    TARGET_NAMESPACE: "progressive-dev"
+
+.env-prod:
+  variables:
+    TARGET_NAMESPACE: "progressive-prod"
+
 cache:
   paths:
     - .gradle/
     - "**/build/"
     - .sonar/cache/  # 💡 Кэшируем плагины сонара, чтобы джоба не качала их заново каждый раз
 
-.global_changes_list:
+.base_module_changes_list:
   - "${MODULE_NAME}/**/*"
   - "gradle/wrapper/libs.versions.toml"
   - "settings.gradle.kts"
   - "build.gradle.kts"
   - ".gitlab-ci.yml"
 
-# Подключение файла из модуля core
 include:
   - local: 'progressive-core/.gitlab-ci.yml'
   - local: 'progressive-gateway/.gitlab-ci.yml'
@@ -30,57 +41,67 @@ include:
 # Запускается ВСЕГДА: и при обычном пуше в ветку, и внутри MR на master dev
 .rules-auto-test:
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "master" || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev")'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $MASTER_BRANCH_NAME || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $DEV_BRANCH_NAME)'
       when: always
     - if: '$CI_PIPELINE_SOURCE == "push"'
-      changes: !reference [ .global_changes_list ]
+      changes: !reference [ .base_module_changes_list ]
       when: always
 
 # Шаблон 2: Ручной запуск (для интеграционных тестов)
 .rules-manual-test:
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "master" || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev")'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $MASTER_BRANCH_NAME || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $DEV_BRANCH_NAME)'
       # testcontainers не работают в докер-контейнере на раннере. Раннер через shell работает
       when: always
     - if: '$CI_PIPELINE_SOURCE == "schedule"'
       when: always
     - if: '$CI_PIPELINE_SOURCE == "push"'
-      changes: !reference [ .global_changes_list ]
+      changes: !reference [ .base_module_changes_list ]
       when: manual
       allow_failure: true
 
 .rules-sonar-scan:
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "master" || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev")'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $MASTER_BRANCH_NAME || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $DEV_BRANCH_NAME)'
       when: always
 
-.rules-publish-and-lint:
+# Автоматическая сборка строго в ветке dev при push
+.rules-publish-dev:
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "master" || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev")'
+    - if: '$CI_COMMIT_BRANCH == $DEV_BRANCH_NAME && $CI_PIPELINE_SOURCE == "push"'
+      changes: !reference [ .base_module_changes_list ]
       when: always
+
+# Ручная кнопка в фича-ветках для точечного дебага
+.rules-publish-feature:
+  rules:
+    - if: '$CI_COMMIT_BRANCH != $DEV_BRANCH_NAME && $CI_COMMIT_BRANCH != $MASTER_BRANCH_NAME && $CI_PIPELINE_SOURCE == "push"'
+      changes: !reference [ .base_module_changes_list ]
+      when: manual
+      allow_failure: true
 
 .build-docker-image-template:
   stage: publish
-  extends: .rules-publish-and-lint
   script:
     - echo "Logging into GitLab Container Registry..."
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - export DOCKER_TAG=$(echo "${CI_COMMIT_BRANCH:-$CI_COMMIT_SHORT_SHA}" | tr '/' '-')
+    - echo "Computed image tag for this build -> $DOCKER_TAG"
 
     - echo "Building multi-stage Docker image for :${MODULE_NAME}..."
     # Собираем образ по вашему Dockerfile. Контекстом сборки является КОРЕНЬ проекта (.),
     # чтобы Dockerfile мог скопировать файлы gradle и settings
     - docker build -f ${MODULE_NAME}/Dockerfile 
         -t $CI_REGISTRY_IMAGE/${MODULE_NAME}:${CI_COMMIT_SHORT_SHA}
-        -t $CI_REGISTRY_IMAGE/${MODULE_NAME}:latest .
+        -t $CI_REGISTRY_IMAGE/${MODULE_NAME}:${DOCKER_TAG} .
 
     - echo "Pushing image to GitLab Registry..."
     - docker push $CI_REGISTRY_IMAGE/${MODULE_NAME}:${CI_COMMIT_SHORT_SHA}
-    - docker push $CI_REGISTRY_IMAGE/${MODULE_NAME}:latest
-
+    - docker push $CI_REGISTRY_IMAGE/${MODULE_NAME}:${DOCKER_TAG}
 
 sonar-scan:
   stage: lint
-  extends: .rules-sonar-scan #todo Сгруппировать условия более логически правильно
+  extends: .rules-sonar-scan
   variables:
     GIT_DEPTH: "0"                               # Скачиваем всю историю гита, чтобы сонар видел авторов багов
     SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"   # Переносим кэш сонара внутрь папки проекта для GitLab
@@ -88,11 +109,52 @@ sonar-scan:
     - ./gradlew sonar -Dsonar.token=$SONAR_TOKEN -Dsonar.host.url=$SONAR_HOST_URL
     # todo добавить qualitygate: -Dsonar.qualitygate.wait=true
 
-# Заглушка деплоя всего проекта
-deploy-all:
+.deploy-helm-engine-template:
   stage: deploy
+  image: alpine/k8s:1.31.0
+  before_script:
+    # Готовим конфиг Кубера из переменной
+    - mkdir -p ~/.kube
+    - cp "$KUBECONFIG_FILE" ~/.kube/config
+    - chmod 600 ~/.kube/config
+
+    - export DOCKER_TAG=$(echo "${CI_COMMIT_BRANCH:-$CI_COMMIT_SHORT_SHA}" | tr '/' '-')
+    - echo "Computed image tag for this deployment -> $DOCKER_TAG"
   script:
-    - echo "Deploy emulation..."
+    - set -ex
+    - envsubst < ./k8s/values.yaml.tpl > ./k8s/generated-values.yaml
+    # KUBE_API_SERVER: "https://docker.internal" в gitlab ci variable для docker-runner и связке с локальным k8s кластером
+    - |
+      helm upgrade --install progressive ./k8s \
+        ${KUBE_API_SERVER:+--kube-apiserver "$KUBE_API_SERVER"} \
+        --namespace "$TARGET_NAMESPACE" \
+        --set global.image.tag="$DOCKER_TAG" \
+        --values ./k8s/values.yaml \
+        --values ./k8s/generated-values.yaml \
+        --wait=hookOnly \
+        ${HELM_EXTRA_ARGS} \
+        --history-max 3
+
+deploy-dev:
+  extends: [ .deploy-helm-engine-template, .env-dev ]
+  variables:
+    HELM_EXTRA_ARGS: "--rollback-on-failure --timeout 15m"
   rules:
-    - if: '$CI_COMMIT_BRANCH == "master"'
+    - if: '$CI_COMMIT_BRANCH == $DEV_BRANCH_NAME && $CI_PIPELINE_SOURCE == "push"'
       when: manual
+
+# ДЕПЛОЙ ТОЛЬКО ИНФРАСТРУКТУРЫ (Асинхронный холодный старт)
+deploy-infra-dev:
+  extends: [.deploy-helm-engine-template, .env-dev]
+  variables:
+    HELM_EXTRA_ARGS: "--set infraOnly=true"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $DEV_BRANCH_NAME && $CI_PIPELINE_SOURCE == "push"'
+      when: manual
+  after_script:
+    - |
+      if [ "$CI_JOB_STATUS" != "success" ]; then
+        echo "=== DEPLOYMENT FAILED: Infrastructure was not applied to the cluster ==="
+      else
+        envsubst < ./k8s/files/vault-provision.sh
+      fi
