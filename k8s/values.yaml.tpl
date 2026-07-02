@@ -15,6 +15,6 @@ keycloak:
     clientSecret: "$KEYCLOAK_CLIENT_SECRET"
 
 vault:
-  secret:
-    coreToken: "VAULT_CORE_TOKEN"
+  secrets:
+    coreToken: "$VAULT_CORE_TOKEN"
     unsealKey: "$VAULT_UNSEAL_KEY"

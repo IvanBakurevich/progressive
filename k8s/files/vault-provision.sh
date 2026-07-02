@@ -18,7 +18,7 @@ path "secret/data/progressive-core" {
 EOP'
 
 5. Generate restricted secure App Token bound to the policy:
-   kubectl exec -it $(kubectl get pods -n $TARGET_NAMESPACE -l app=vault -o jsonpath='{.items[0].metadata.name}') -n $TARGET_NAMESPACE -c vault -- sh -c 'export VAULT_ADDR="http://127.0.0.1:8200" && vault token create -policy=core-read-policy -renewable=false'
+   kubectl exec -it $(kubectl get pods -n $TARGET_NAMESPACE -l app=vault -o jsonpath='{.items[0].metadata.name}') -n $TARGET_NAMESPACE -c vault -- sh -c 'export VAULT_ADDR="http://127.0.0.1:8200" && vault token create -policy=core-read-policy -ttl=876000h -orphan'
 
 6. SECURELY SAVE GENERATED TOKENS:
    - Save the newly generated App Token (starts with hvs.CAES...) to GitLab CI/CD Variables as 'VAULT_CORE_TOKEN'
