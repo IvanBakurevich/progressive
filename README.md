@@ -60,10 +60,10 @@ docker-compose -f compose.yaml -f compose.prod.yaml up -d --build
 ```bash
 helm upgrade --install progressive ./k8s \
   --set registry.secrets.token="..." \
+  --set coreService.secrets.vaultToken="..." \
   --set corePostgres.secrets.password="..." \
   --set keycloakPostgres.secrets.password="..." \
   --set keycloak.secrets.clientSecret="..." \
-  --set vault.secrets.coreToken="..." \
   --set vault.secrets.unsealKey="..."
 ```
 

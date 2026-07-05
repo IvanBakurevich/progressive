@@ -12,7 +12,7 @@ registry:
   imagePath: bakurevich.ivan/progressive
   username: "gitlab+deploy-token-14090219"
   secrets:
-    token: "" # --set registry.secrets.token="..."
+    token: ""
 
 #===SERVICES===
 coreService:
@@ -25,6 +25,8 @@ coreService:
     servicePort: 8080   # Порт, по которому другие поды будут стучаться в core-service
   env:
     springProfilesActive: "k8s,no-security" #todo после успешного развертывания всех подов вернуть секьюрити
+  secrets:
+    vaultToken: ""
 
 discoveryService:
   name: discovery-service
@@ -81,7 +83,7 @@ corePostgres:
   dbName: "progressive_core"
   dbUser: "postgres"
   secrets:
-    password: "" # --set corePostgres.secrets.password="..."
+    password: ""
 
 swaggerAggregatorRedis:
   name: swagger-aggregator-redis
@@ -107,7 +109,7 @@ keycloak:
   adminUser: "admin"
   adminPassword: "admin"
   secrets:
-    clientSecret: "" # --set keycloak.secrets.clientSecret="..."
+    clientSecret: ""
 
 keycloakPostgres:
   name: keycloak-postgres
@@ -122,7 +124,7 @@ keycloakPostgres:
   dbName: "progressive_auth"
   dbUser: "postgres"
   secrets:
-    password: "" # --set keycloakPostgres.secrets.password="..."
+    password: ""
 
 vault:
   name: vault
@@ -135,8 +137,7 @@ vault:
     containerPort: 8200
     servicePort: 8200
   secrets:
-    coreToken: "" # --set keycloakPostgres.secrets.coreToken="..."
-    unsealKey: "" # --set keycloakPostgres.secrets.unsealKey="..."
+    unsealKey: ""
 
 #=== UTILS ===
 utils:
