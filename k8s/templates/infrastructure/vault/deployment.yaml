@@ -50,12 +50,11 @@ spec:
         - name: vault-auto-unseal-sidecar
           image: alpine/curl:8.8.0
           env:
-            # Нативно инжектим секретный ключ из нашего Secret
             - name: UNSEAL_KEY
               valueFrom:
                 secretKeyRef:
-                  name: vault-unseal-secret
-                  key: VAULT_UNSEAL_KEY
+                  name: {{ .Values.vault.name}}-secret
+                  key: unseal-key
             - name: VAULT_PORT
               value: "{{ .Values.vault.ports.containerPort }}"
           # Простой бесконечный bash-скрипт, который следит за здоровьем Вольта

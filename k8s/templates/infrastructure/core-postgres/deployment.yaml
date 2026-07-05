@@ -45,24 +45,21 @@ spec:
             timeoutSeconds: 5
             failureThreshold: 3
           env:
-            # 1. Имя базы берем из ConfigMap
             - name: POSTGRES_DB
               valueFrom:
                 configMapKeyRef:
                   name: {{ .Values.corePostgres.name }}-config
-                  key: POSTGRES_DB
-            # 2. Логин берем из ConfigMap
+                  key: database-name
             - name: POSTGRES_USER
               valueFrom:
                 configMapKeyRef:
                   name: {{ .Values.corePostgres.name }}-config
-                  key: POSTGRES_USER
-            # 3. Пароль берем из Secret
+                  key: database-user
             - name: POSTGRES_PASSWORD
               valueFrom:
                 secretKeyRef:
                   name: {{ .Values.corePostgres.name }}-secret
-                  key: POSTGRES_PASSWORD
+                  key: database-password
       volumes:
         - name: postgres-data
           persistentVolumeClaim:

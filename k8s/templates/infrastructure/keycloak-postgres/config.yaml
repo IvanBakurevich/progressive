@@ -4,8 +4,8 @@ metadata:
   name: {{ .Values.keycloakPostgres.name }}-config
   namespace: {{ .Release.Namespace }}
 data:
-  POSTGRES_DB: {{ .Values.keycloakPostgres.dbName | quote }}
-  POSTGRES_USER: {{ .Values.keycloakPostgres.dbUser | quote }}
+  database-name: {{ .Values.keycloakPostgres.dbName | quote }}
+  database-user: {{ .Values.keycloakPostgres.dbUser | quote }}
 ---
 apiVersion: v1
 kind: Secret
@@ -14,4 +14,4 @@ metadata:
   namespace: {{ .Release.Namespace }}
 type: Opaque
 data:
-  POSTGRES_PASSWORD: {{ .Values.keycloakPostgres.secrets.password | b64enc }}
+  database-password: {{ .Values.keycloakPostgres.secrets.password | b64enc }}

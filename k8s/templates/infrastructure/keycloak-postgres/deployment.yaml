@@ -24,7 +24,6 @@ spec:
           volumeMounts:
             - name: auth-postgres-data
               mountPath: /var/lib/postgresql/data
-          # Проверяем готовность СУБД отвечать на запросы
           readinessProbe:
             exec:
               command:
@@ -36,7 +35,6 @@ spec:
             timeoutSeconds: 5
             failureThreshold: 5
 
-          # Проверяем, что контейнер СУБД жив живым
           livenessProbe:
             exec:
               command:
@@ -48,24 +46,21 @@ spec:
             timeoutSeconds: 5
             failureThreshold: 3
           env:
-            # 1. Имя базы берем из ConfigMap
             - name: POSTGRES_DB
               valueFrom:
                 configMapKeyRef:
                   name: {{ .Values.keycloakPostgres.name }}-config
-                  key: POSTGRES_DB
-            # 2. Логин берем из ConfigMap
+                  key: database-name
             - name: POSTGRES_USER
               valueFrom:
                 configMapKeyRef:
                   name: {{ .Values.keycloakPostgres.name }}-config
-                  key: POSTGRES_USER
-            # 3. Пароль берем из Secret
+                  key: database-user
             - name: POSTGRES_PASSWORD
               valueFrom:
                 secretKeyRef:
                   name: {{ .Values.keycloakPostgres.name }}-secret
-                  key: POSTGRES_PASSWORD
+                  key: database-password
       volumes:
         - name: auth-postgres-data
           persistentVolumeClaim:

@@ -4,8 +4,8 @@ metadata:
   name: {{ .Values.corePostgres.name }}-config
   namespace: {{ .Release.Namespace }}
 data:
-  POSTGRES_DB: {{ .Values.corePostgres.dbName | quote }}
-  POSTGRES_USER: {{ .Values.corePostgres.dbUser | quote }}
+  database-name: {{ .Values.corePostgres.dbName | quote }}
+  database-user: {{ .Values.corePostgres.dbUser | quote }}
 ---
 apiVersion: v1
 kind: Secret
@@ -14,4 +14,4 @@ metadata:
   namespace: {{ .Release.Namespace }}
 type: Opaque
 data:
-  POSTGRES_PASSWORD: {{ .Values.corePostgres.secrets.password | b64enc }}
+  database-password: {{ .Values.corePostgres.secrets.password | b64enc }}
