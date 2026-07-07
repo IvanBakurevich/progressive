@@ -17,6 +17,7 @@ keycloakPostgres:
 keycloak:
   secrets:
     clientSecret: "$KEYCLOAK_CLIENT_SECRET"
+    adminPassword: "$KEYCLOAK_ADMIN_PASSWORD"
 
 vault:
   secrets:

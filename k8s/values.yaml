@@ -107,9 +107,9 @@ keycloak:
     containerPort: 8080
     servicePort: 8080
   adminUser: "admin"
-  adminPassword: "admin"
   secrets:
     clientSecret: ""
+    adminPassword: ""
 
 keycloakPostgres:
   name: keycloak-postgres

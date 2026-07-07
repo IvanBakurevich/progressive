@@ -6,6 +6,7 @@ metadata:
 data:
   database-name: {{ .Values.keycloakPostgres.dbName | quote }}
   database-user: {{ .Values.keycloakPostgres.dbUser | quote }}
+  database-url: "jdbc:postgresql://{{ .Values.keycloakPostgres.name }}:{{ .Values.keycloakPostgres.ports.containerPort }}/{{ .Values.keycloakPostgres.dbName }}"
 ---
 apiVersion: v1
 kind: Secret

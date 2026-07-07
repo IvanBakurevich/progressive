@@ -31,7 +31,7 @@ spec:
           image: "{{ .Values.keycloak.image.name }}:{{ .Values.keycloak.image.tag }}"
           imagePullPolicy: {{ .Values.keycloak.image.pullPolicy }}
           # 💡 Команда запуска из docker-compose
-          args: ["start-dev", "--import-realm"]
+          args: [ "start-dev", "--import-realm" ]
           ports:
             - containerPort: {{ .Values.keycloak.ports.containerPort }}
           readinessProbe:
@@ -51,22 +51,35 @@ spec:
             timeoutSeconds: 10
             failureThreshold: 6
           env:
-            # Логин и пароль админа Кейклока
             - name: KC_BOOTSTRAP_ADMIN_USERNAME
-              value: {{ .Values.keycloak.adminUser | quote }}
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ .Values.keycloak.name }}-config
+                  key: admin-user
             - name: KC_BOOTSTRAP_ADMIN_PASSWORD
-              value: {{ .Values.keycloak.adminPassword | quote }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.keycloak.name }}-secret
+                  key: admin-password
 
             # Настройки подключения к нашей базе keycloak-postgres
             - name: KC_DB
               value: "postgres"
             - name: KC_DB_URL
-              # Ссылка на сервис нашей БД: jdbc:postgresql://keycloak-postgres:5432/progressive_auth
-              value: "jdbc:postgresql://{{ .Values.keycloakPostgres.name }}:{{ .Values.keycloakPostgres.ports.containerPort }}/{{ .Values.keycloakPostgres.dbName }}"
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ .Values.keycloakPostgres.name }}-config
+                  key: database-url
             - name: KC_DB_USERNAME
-              value: {{ .Values.keycloakPostgres.dbUser | quote }}
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ .Values.keycloakPostgres.name }}-config
+                  key: database-user
             - name: KC_DB_PASSWORD
-              value: {{ .Values.keycloakPostgres.secrets.password | quote }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.keycloakPostgres.name }}-secret
+                  key: database-password
 
             # Системные переменные из компоуза
             - name: KC_HEALTH_ENABLED
@@ -77,7 +90,10 @@ spec:
             - name: JAVA_OPTS_APPEND
               value: "-Dkeycloak.migration.replace-placeholders=true"
             - name: KEYCLOAK_CLIENT_SECRET
-              value: {{ .Values.keycloak.secrets.clientSecret | quote }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.keycloak.name }}-secret
+                  key: client-secret
           volumeMounts:
             # 💡 МОНТИРУЕМ ФАЙЛ: Подкладываем наш ConfigMap как файл в нужную Кейклоку папку
             - name: realm-volume

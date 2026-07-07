@@ -17,7 +17,7 @@ spec:
     spec:
       serviceAccountName: infra-databases-sa
       containers:
-        - name: core-postgres
+        - name: {{ .Values.keycloakPostgres.name }}
           image: "{{ .Values.keycloakPostgres.image.name }}:{{ .Values.keycloakPostgres.image.tag }}"
           ports:
             - containerPort: {{ .Values.keycloakPostgres.ports.containerPort }}
@@ -29,18 +29,17 @@ spec:
               command:
                 - "sh"
                 - "-c"
-                - "pg_isready -U {{ .Values.keycloakPostgres.dbUser }} -d {{ .Values.keycloakPostgres.dbName }}"
+                - "pg_isready -U $POSTGRES_USER -d $POSTGRES_DB"
             initialDelaySeconds: 5
             periodSeconds: 5
             timeoutSeconds: 5
             failureThreshold: 5
-
           livenessProbe:
             exec:
               command:
                 - "sh"
                 - "-c"
-                - "pg_isready -U {{ .Values.keycloakPostgres.dbUser }} -d {{ .Values.keycloakPostgres.dbName }}"
+                - "pg_isready -U $POSTGRES_USER -d $POSTGRES_DB"
             initialDelaySeconds: 10
             periodSeconds: 10
             timeoutSeconds: 5
