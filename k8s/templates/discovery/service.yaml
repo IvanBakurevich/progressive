@@ -1,3 +1,4 @@
+{{- if not .Values.infraOnly }}
 apiVersion: v1
 kind: Service
 metadata:
@@ -10,3 +11,4 @@ spec:
     - protocol: TCP
       port: {{ .Values.discoveryService.ports.servicePort }}
       targetPort: {{ .Values.discoveryService.ports.containerPort }}
+{{- end }}

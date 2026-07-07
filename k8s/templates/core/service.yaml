@@ -1,14 +1,14 @@
+{{- if not .Values.infraOnly }}
 apiVersion: v1
 kind: Service
 metadata:
-  # Внутреннее сетевое имя для других микросервисов (например, gateway найдет его по этому имени)
   name: {{ .Values.coreService.name }}
   namespace: {{ .Release.Namespace }}
 spec:
   selector:
-    # 💡 СИНХРОНИЗАЦИЯ: Селектор должен строго совпадать с labels Пода выше!
     app: {{ .Values.coreService.name }}
   ports:
     - protocol: TCP
       port: {{ .Values.coreService.ports.servicePort | default 8080 }}
       targetPort: {{ .Values.coreService.ports.containerPort | default 8080 }}
+{{- end }}
