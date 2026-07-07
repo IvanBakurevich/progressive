@@ -1,7 +1,9 @@
+{{- if not .Values.infraOnly }}
 apiVersion: v1
 kind: Service
 metadata:
   name: {{ .Values.swaggerAggregatorService.name }}
+  namespace: {{ .Release.Namespace }}
 spec:
   selector:
     app: {{ .Values.swaggerAggregatorService.name }}
@@ -9,3 +11,4 @@ spec:
     - protocol: TCP
       port: {{ .Values.swaggerAggregatorService.ports.servicePort }}
       targetPort: {{ .Values.swaggerAggregatorService.ports.containerPort }}
+{{- end }}

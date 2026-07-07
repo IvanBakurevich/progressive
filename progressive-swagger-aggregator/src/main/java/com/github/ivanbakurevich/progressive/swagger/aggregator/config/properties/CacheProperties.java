@@ -22,6 +22,7 @@ public class CacheProperties {
 
     @NotEmpty
     private String prefix = "openapi:cache:";
+
     @NotNull(message = "TTL must be not null")
     @DurationMin(minutes = 1, message = "Minimum TTL - 1 minute")
     private Duration ttl;

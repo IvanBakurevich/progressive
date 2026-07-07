@@ -49,17 +49,22 @@ spec:
             timeoutSeconds: 5
             failureThreshold: 3
           env:
-            # Связываем с Еврикой по её имени из values через $
             - name: DISCOVERY_SERVER_URL
               value: "http://{{ $.Values.discoveryService.name }}:{{ $.Values.discoveryService.ports.servicePort }}"
-
-            # Связываем с новым редисом документации
             - name: REDIS_HOST
               value: {{ $.Values.swaggerAggregatorRedis.name | quote }}
             - name: REDIS_PORT
               value: {{ $.Values.swaggerAggregatorRedis.ports.servicePort | quote }}
-
-            # Читаем TTL из вашей красивой секции envConfig
-            - name: REDIS_CACHE_TTL
-              value: {{ .Values.swaggerAggregatorService.envConfig.redisCacheTtl | quote }}
+          {{- if .Values.swaggerAggregatorService.applicationConfig }}
+          volumeMounts:
+            - name: app-config-volume
+              mountPath: /app/config
+              readOnly: true
+          {{- end }}
+      {{- if .Values.swaggerAggregatorService.applicationConfig }}
+      volumes:
+        - name: app-config-volume
+          configMap:
+            name: {{ .Values.swaggerAggregatorService.name }}-application-config
+      {{- end }}
 {{- end }}

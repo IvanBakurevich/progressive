@@ -18,7 +18,7 @@ spec:
       serviceAccountName: infra-databases-sa
       containers:
         - name: {{ .Values.swaggerAggregatorRedis.name }}
-          image: "{{ .Values.coreRedis.image.name }}:{{ .Values.coreRedis.image.tag }}"
+          image: "{{ .Values.swaggerAggregatorRedis.image.name }}:{{ .Values.swaggerAggregatorRedis.image.tag }}"
           imagePullPolicy: {{ .Values.swaggerAggregatorRedis.image.pullPolicy }}
           ports:
             - containerPort: {{ .Values.swaggerAggregatorRedis.ports.containerPort }}

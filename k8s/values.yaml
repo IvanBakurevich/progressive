@@ -54,8 +54,11 @@ swaggerAggregatorService:
   ports:
     containerPort: 8080
     servicePort: 8080
-  envConfig:
-    redisCacheTtl: "24h"
+  applicationConfig:
+    progressive:
+      swagger-aggregator:
+        cache:
+          ttl: "48h"
 
 
 #===INFRASTRUCTURE===

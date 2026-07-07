@@ -1,6 +1,6 @@
 package com.github.ivanbakurevich.progressive.swagger.aggregator.service;
 
-import com.github.ivanbakurevich.progressive.swagger.aggregator.config.properties.SynchronizationProperties;
+import com.github.ivanbakurevich.progressive.swagger.aggregator.config.properties.CoordinationProperties;
 import com.github.ivanbakurevich.progressive.swagger.aggregator.metrics.MetricsCollector;
 import io.micrometer.observation.annotation.Observed;
 import lombok.RequiredArgsConstructor;
@@ -28,7 +28,7 @@ import static org.springdoc.core.properties.AbstractSwaggerUiConfigProperties.Sw
 @Slf4j
 public class SwaggerRegistryCoordinationService {
 
-    private final SynchronizationProperties synchronizationProperties;
+    private final CoordinationProperties coordinationProperties;
     private final SwaggerUiConfigProperties swaggerUiProperties;
     private final OpenApiCacheService openApiCacheService;
     private final OpenApiProviderService openApiProviderService;
@@ -39,17 +39,17 @@ public class SwaggerRegistryCoordinationService {
     @EventListener(ApplicationReadyEvent.class)
     public void onStartup() {
         log.info("Performing initial OpenAPI discovery and fetch...");
-        syncRegistry(synchronizationProperties.isFetchOpenapiOnStartup());
+        syncRegistry(coordinationProperties.isFetchOpenapiOnStartup());
     }
 
     @Observed(name = "openapi.registry.sync", lowCardinalityKeyValues = {"type", "scheduled"})
     @Scheduled(
-            fixedDelayString = "#{@synchronizationProperties.syncIntervalSeconds}",
-            initialDelayString = "#{@synchronizationProperties.syncIntervalSeconds}",
+            fixedDelayString = "#{@coordinationProperties.syncIntervalSeconds}",
+            initialDelayString = "#{@coordinationProperties.syncIntervalSeconds}",
             timeUnit = TimeUnit.SECONDS)
     public void onScheduledRefresh() {
         log.info("Performing scheduled OpenAPI refresh...");
-        syncRegistry(synchronizationProperties.isFetchOpenapiOnRefresh());
+        syncRegistry(coordinationProperties.isFetchOpenapiOnRefresh());
     }
 
 

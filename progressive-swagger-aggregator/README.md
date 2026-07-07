@@ -2,7 +2,7 @@
 
 Сервис агрегирует OpenAPI-документацию зарегистрированных микросервисов и предоставляет единый Swagger UI.
 
-## Что делает сервис
+## Задачи, выполняемые сервисов
 
 - находит сервисы через Eureka;
 - фильтрует сервисы по metadata-флагу `expose-public-swagger=true`;
@@ -19,6 +19,57 @@
 Пример:
 
 - `/docs/proxy/docs/progressive-core`
+
+## Конфигурация агрегатора
+
+### Переменные окружения
+
+- `DISCOVERY_SERVER_URL` — URL Eureka (например `http://localhost:8761`)
+- `KEYCLOAK_URL` — базовый URL Keycloak
+- `KEYCLOAK_REALM` — realm (по умолчанию `progressive-realm`)
+- `KEYCLOAK_CLIENT_ID` — OAuth client-id (по умолчанию `progressive-client`)
+- `REDIS_HOST` — Хост сервера Redis
+- `REDIS_PORT` — Порт сервера Redis
+- `REDIS_CACHE_TTL` — Время жизни данных в Redis
+
+### Настройки `application.yaml` (Kubernetes / Local)
+- [progressive.swagger-aggregator.cache](./src/main/java/com/github/ivanbakurevich/progressive/swagger/aggregator/config/properties/CacheProperties.java)
+- [progressive.swagger-aggregator.source](./src/main/java/com/github/ivanbakurevich/progressive/swagger/aggregator/config/properties/SourceProperties.java)
+- [progressive.swagger-aggregator.coordination](./src/main/java/com/github/ivanbakurevich/progressive/swagger/aggregator/config/properties/CoordinationProperties.java)
+- [progressive.swagger-aggregator.oauth](./src/main/java/com/github/ivanbakurevich/progressive/swagger/aggregator/config/properties/OAuthProperties.java)
+
+
+```yaml
+progressive:
+  swagger-aggregator:
+    cache:
+      ttl: 24h
+    source:
+      protocol: http
+      open-api-base-path: /api/documentation
+    coordination:
+      sync-interval-seconds: 3600
+      fetch-openapi-on-startup: true
+      fetch-openapi-on-refresh: true
+    oauth:
+      authorization-url: ${KEYCLOAK_URL}/realms/${KEYCLOAK_REALM:progressive-realm}/protocol/openid-connect/auth
+      token-url: ${KEYCLOAK_URL}/realms/${KEYCLOAK_REALM:progressive-realm}/protocol/openid-connect/token
+      scopes:
+        openid: Standard OpenID Scope
+```
+
+> **Специфика развертывания в Kubernetes:**  
+> В кластере этот блок передается через Helm-values (под ключом `swaggerAggregatorService.config`) и автоматически монтируется как физический файл `application-k8s.yaml` в директорию `/app/config/`.
+> Вы можете переопределять в `values.yaml` только необходимые параметры. Все неуказанные параметры примут безопасные дефолты из Java-кода.
+>
+> **Важно:** Поскольку Spring Boot читает конфигурацию строго при старте процесса, после изменения значений в `values.yaml` и деплоя чарта необходимо вручную инициировать перезапуск подов, чтобы они перечитали обновленный файл конфигурации с диска.
+
+### Команда для безопасного перезапуска (Zero Downtime)
+
+```bash
+kubectl rollout restart deployment/swagger-aggregator-service-deployment -n <namespace>
+```
+*Или прожмите команду **Restart** в контекстном меню деплоймента в интерфейсе Lens.*
 
 ## Как подключить новый сервис в агрегатор
 
@@ -64,44 +115,7 @@ springdoc:
 
 Если ETag не поддерживается, агрегатор продолжит работать, но будет чаще перезагружать полную спецификацию.
 
-## Конфигурация агрегатора
 
-### Базовые переменные окружения
-
-- `DISCOVERY_SERVER_URL` — URL Eureka (например `http://localhost:8761`)
-- `KEYCLOAK_URL` — базовый URL Keycloak
-- `KEYCLOAK_REALM` — realm (по умолчанию `progressive-realm`)
-- `KEYCLOAK_CLIENT_ID` — OAuth client-id (по умолчанию `progressive-client`)
-- `REDIS_HOST` — Хост сервера Redis
-- `REDIS_PORT` — Порт сервера Redis
-- `REDIS_CACHE_TTL` — Время жизни данных в Redis
-
-### Настройки `application.yaml`
-
-```yaml
-progressive:
-  swagger-aggregator:
-    cache:
-      ttl: 24h
-    source:
-      protocol: http
-      open-api-base-path: /api/documentation
-    coordination:
-      sync-interval-seconds: 3600
-      fetch-openapi-on-startup: true
-      fetch-openapi-on-refresh: true
-    oauth:
-      authorization-url: ${KEYCLOAK_URL}/realms/${KEYCLOAK_REALM:progressive-realm}/protocol/openid-connect/auth
-      token-url: ${KEYCLOAK_URL}/realms/${KEYCLOAK_REALM:progressive-realm}/protocol/openid-connect/token
-      scopes:
-        openid: Standard OpenID Scope
-```
-
-Где:
-
-- `source.*` — откуда агрегатор читает OpenAPI у сервисов;
-- `coordination.*` — периодическая синхронизация и prefetch;
-- `oauth.*` — OAuth2 схема, которая внедряется в OpenAPI при выдаче.
 
 ## Локальный запуск
 

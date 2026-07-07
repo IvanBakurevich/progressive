@@ -15,7 +15,7 @@ import org.springframework.validation.annotation.Validated;
 @Component
 @Slf4j
 @ConfigurationProperties(prefix = "progressive.swagger-aggregator.coordination")
-public class SynchronizationProperties {
+public class CoordinationProperties {
 
     @Positive
     private Long syncIntervalSeconds = 3600L;

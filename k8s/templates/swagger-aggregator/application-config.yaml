@@ -1,0 +1,12 @@
+{{- if not .Values.infraOnly }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.swaggerAggregatorService.name }}-application-config
+  namespace: {{ .Release.Namespace }}
+data:
+  {{- if .Values.swaggerAggregatorService.applicationConfig }}
+  application-k8s.yaml: |
+    {{- .Values.swaggerAggregatorService.applicationConfig | toYaml | nindent 4 }}
+  {{- end }}
+{{- end }}
