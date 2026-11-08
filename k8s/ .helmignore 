@@ -1,3 +1,5 @@
+generated-values.yaml
+rendered-manifests.yaml
 .DS_Store
 *.md
 .git

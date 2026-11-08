@@ -43,3 +43,4 @@ docker-data/
 .gitlab-ci-local/
 
 .env
+/k8s/generated-values.yaml

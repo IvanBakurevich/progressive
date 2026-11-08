@@ -1,4 +1,4 @@
-{{- if not .Values.infraOnly }}
+{{- if not .Values.global.deployment.infraOnly }}
 apiVersion: v1
 kind: ConfigMap
 metadata:

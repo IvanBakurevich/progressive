@@ -1,10 +1,11 @@
 #===GLOBAL===
-# Deploy only INFRASTRUCTURE
-infraOnly: false
-
 global:
+  deployment:
+    # true  - разворачивать ТОЛЬКО инфраструктуру (базы, vault, keycloak)
+    # false - разворачивать ВСЁ (инфраструктура + бизнес-сервисы)
+    infraOnly: false
   image:
-    tag: ""
+    tag: latest
     pullPolicy: Always
 
 registry:
@@ -27,6 +28,7 @@ coreService:
     springProfilesActive: "k8s,no-security" #todo после успешного развертывания всех подов вернуть секьюрити
   secrets:
     vaultToken: ""
+  applicationConfig:
 
 discoveryService:
   name: discovery-service
@@ -36,6 +38,7 @@ discoveryService:
   ports:
     containerPort: 8761  # Внутренний порт Java-процесса Еврики
     servicePort: 8761    # Порт сетевого интерфейса в кластере
+  applicationConfig:
 
 gatewayService:
   name: gateway-service
@@ -45,6 +48,7 @@ gatewayService:
   ports:
     containerPort: 8080
     servicePort: 8080
+  applicationConfig:
 
 swaggerAggregatorService:
   name: swagger-aggregator-service

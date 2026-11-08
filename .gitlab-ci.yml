@@ -147,7 +147,7 @@ deploy-dev:
 deploy-infra-dev:
   extends: [.deploy-helm-engine-template, .env-dev]
   variables:
-    HELM_EXTRA_ARGS: "--set infraOnly=true"
+    HELM_EXTRA_ARGS: "--set global.deployment.infraOnly=true"
   rules:
     - if: '$CI_COMMIT_BRANCH == $DEV_BRANCH_NAME && $CI_PIPELINE_SOURCE == "push"'
       when: manual
