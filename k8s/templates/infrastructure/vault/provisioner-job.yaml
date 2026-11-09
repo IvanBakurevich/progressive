@@ -1,0 +1,89 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Values.vault.name }}-init-echo-job
+  namespace: {{ .Release.Namespace }}
+spec:
+  # Если скрипт упадет (например, Vault еще не поднял сеть), K8s попробует перезапустить контейнер еще 2 раза
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 360
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: provisioner
+          image: "{{ .Values.vault.image.name }}:{{ .Values.vault.image.tag }}"
+          imagePullPolicy: {{ .Values.vault.image.pullPolicy }}
+          env:
+            # Сетевое имя сервиса Vault берем из вашего манифеста (vault:8200)
+            - name: VAULT_ADDR
+              value: "http://{{ .Values.vault.name }}:{{ .Values.vault.ports.servicePort }}"
+            - name: VAULT_SKIP_VERIFY
+              value: "true"
+          command:
+            - "sh"
+            - "-c"
+            - |
+              # Включаем вывод команд для наглядности при логировании
+              set -x
+
+              echo "Шаг 1: Ожидание доступности Vault API..."
+              until vault status -format=json > /tmp/vault_status.log 2>&1 || [ $? -eq 2 ]; do
+                sleep 2
+              done
+
+              # Переводим статус в плоский текст (ключ: значение) для стабильного чтения
+              IS_INIT=$(vault status -format=json | grep -o '"initialized":[^,]*' | cut -d: -f2 | tr -d ' ')
+              IS_SEALED=$(vault status -format=json | grep -o '"sealed":[^,]*' | cut -d: -f2 | tr -d ' ')
+
+              # Guard Clause
+              if [ "$IS_INIT" = "true" ] && [ "$IS_SEALED" = "false" ]; then
+                set +x
+                echo "ℹ️ Vault уже полностью настроен и готов к работе. Вывод секретов пропущен."
+                exit 0
+              fi
+
+              if [ "$IS_INIT" = "true" ] && [ "$IS_SEALED" = "true" ]; then
+                echo "⚠️ Vault initialized but sealed. Attempting to unseal..."
+                UNSEAL_KEY="{{ .Values.vault.secrets.unsealKey }}"
+
+                if [ -z "$UNSEAL_KEY" ] || [ "$UNSEAL_KEY" = "" ]; then
+                  echo "❌ Error: Vault is sealed, but UNSEAL_KEY is missing in values!"
+                  exit 1
+                fi
+
+                vault operator unseal "$UNSEAL_KEY"
+              else
+                echo "=== ПУНКТ 1: ПОЛНАЯ ИНИЦИАЛИЗАЦИЯ С НУЛЯ ==="
+                # ВАЖНО: Убираем -format=json. По умолчанию Vault отдает плоский понятный текст!
+                INIT_OUTPUT=$(vault operator init -key-shares=1 -key-threshold=1)
+
+                # Парсим плоский текст нативными средствами shell
+                UNSEAL_KEY=$(echo "$INIT_OUTPUT" | grep "Unseal Key 1:" | awk '{print $4}')
+                ROOT_TOKEN=$(echo "$INIT_OUTPUT" | grep "Initial Root Token:" | awk '{print $4}')
+
+                # Передаем ключ как ПЕРВЫЙ АРГУМЕНТ, чтобы обойти отсутствие TTY/терминала
+                vault operator unseal "$UNSEAL_KEY"
+                vault login "$ROOT_TOKEN"
+              fi
+
+                echo "=== ПУНКТ 4: СОЗДАНИЕ ACL ПОЛИТИКИ ==="
+                vault policy write core-read-policy - <<EOP
+                path "secret/data/progressive-core" {
+                  capabilities = ["read"]
+                }
+              EOP
+
+              echo "=== ПУНКТ 5: ГЕНЕРАЦИЯ БЕЗОПАСНОГО APP TOKEN ==="
+              # Для генерации токена используем нативный флаг-модификатор -field,
+              # который заставляет Vault вернуть ТОЛЬКО чистую строку токена без JSON-мусора!
+              APP_TOKEN=$(vault token create -policy=core-read-policy -ttl=876000h -orphan -field=token)
+
+              set +x
+              echo "========================================================="
+              echo "🎯 ПУНКТ 6: СЕКРЕТЫ ДЛЯ ВАШЕГО .ENV И GITLAB CI/CD:"
+              echo "========================================================="
+              echo "VAULT_UNSEAL_KEY=$UNSEAL_KEY"
+              echo "CORE_VAULT_TOKEN=$APP_TOKEN"
+              echo "VAULT_INITIAL_ROOT_TOKEN=${ROOT_TOKEN:-'Сохранен ранее'}"
+              echo "========================================================="

@@ -24,8 +24,9 @@ spec:
             - containerPort: {{ .Values.vault.ports.containerPort }}
           readinessProbe:
             httpGet:
-              # Магия флага: возвращаем 200 даже в состоянии Sealed, чтобы сайдкар успел сделать unseal
-              path: /v1/sys/health?sealedcode=200
+              # sealedcode=200, чтобы K8s открыл сеть для заапечатанного Вольта
+              # uninitcode=200, чтобы K8s открыл сеть для неинициализированного Вольта
+              path: /v1/sys/health?sealedcode=200&uninitcode=200
               port: {{ .Values.vault.ports.containerPort }}
             initialDelaySeconds: 5
             periodSeconds: 10

@@ -156,5 +156,5 @@ deploy-infra-dev:
       if [ "$CI_JOB_STATUS" != "success" ]; then
         echo "=== DEPLOYMENT FAILED: Infrastructure was not applied to the cluster ==="
       else
-        envsubst < ./k8s/files/vault-provision.sh
+        envsubst < ./k8s/files/vault-provision.sh #TODO полностью удалить shell вольта из-за k8s job? проверить восстановление кластера, автоматизацию через пайплайн.
       fi
